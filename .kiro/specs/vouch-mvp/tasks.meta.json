@@ -1,0 +1,249 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Landing page polish (R1): favicon + title in index.html, NavBar with /vouch-mark.png, product-first": [
+      {
+        "executionId": "95476b11-435e-42fa-93d6-10d684fc973e",
+        "chatSessionId": "sess_83ef95f1-914e-409f-b129-381d54e18a48",
+        "timestamp": 1797601960452
+      },
+      {
+        "executionId": "b13f2d46-1608-4f5b-aa3f-20b0d3fa1a2f",
+        "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
+        "timestamp": 1797602366563
+      },
+      {
+        "executionId": "b13f2d46-1608-4f5b-aa3f-20b0d3fa1a2f",
+        "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
+        "timestamp": 1797602421673
+      },
+      {
+        "executionId": "b13f2d46-1608-4f5b-aa3f-20b0d3fa1a2f",
+        "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
+        "timestamp": 1797602590710
+      }
+    ],
+    "2. Types + seed (R9): src/lib/types.ts, src/lib/seed.ts (tunde-ade + 2 other fictional candidates,": [
+      {
+        "executionId": "5927ef46-23e4-48ff-aba7-70184884cabc",
+        "chatSessionId": "sess_f5b4b3ba-4dcf-4683-900c-6277373bbd30",
+        "timestamp": 1797602064766
+      },
+      {
+        "executionId": "b13f2d46-1608-4f5b-aa3f-20b0d3fa1a2f",
+        "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
+        "timestamp": 1797602366934
+      },
+      {
+        "executionId": "b13f2d46-1608-4f5b-aa3f-20b0d3fa1a2f",
+        "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
+        "timestamp": 1797602607972
+      },
+      {
+        "executionId": "b13f2d46-1608-4f5b-aa3f-20b0d3fa1a2f",
+        "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
+        "timestamp": 1797602744603
+      }
+    ],
+    "3. Data layer (R9): src/lib/supabase.ts + src/lib/api.ts with seed/localStorage fallback. .env.example only.": [
+      {
+        "executionId": "b13f2d46-1608-4f5b-aa3f-20b0d3fa1a2f",
+        "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
+        "timestamp": 1797602367180
+      },
+      {
+        "executionId": "b13f2d46-1608-4f5b-aa3f-20b0d3fa1a2f",
+        "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
+        "timestamp": 1797602759867
+      },
+      {
+        "executionId": "b13f2d46-1608-4f5b-aa3f-20b0d3fa1a2f",
+        "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
+        "timestamp": 1797603063552
+      }
+    ],
+    "4. SkillCard + CardStack + IntegrityBadge + EvidenceSheet (R2) using DESIGN.md.": [
+      {
+        "executionId": "b13f2d46-1608-4f5b-aa3f-20b0d3fa1a2f",
+        "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
+        "timestamp": 1797602367418
+      },
+      {
+        "executionId": "b13f2d46-1608-4f5b-aa3f-20b0d3fa1a2f",
+        "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
+        "timestamp": 1797603084815
+      },
+      {
+        "executionId": "b13f2d46-1608-4f5b-aa3f-20b0d3fa1a2f",
+        "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
+        "timestamp": 1797603711900
+      }
+    ],
+    "5. Wallet page /u/:slug (R2), new-card glow via ?new=<id>. Check 375px.": [
+      {
+        "executionId": "b13f2d46-1608-4f5b-aa3f-20b0d3fa1a2f",
+        "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
+        "timestamp": 1797602367726
+      },
+      {
+        "executionId": "b13f2d46-1608-4f5b-aa3f-20b0d3fa1a2f",
+        "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
+        "timestamp": 1797603730483
+      },
+      {
+        "executionId": "b13f2d46-1608-4f5b-aa3f-20b0d3fa1a2f",
+        "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
+        "timestamp": 1797604213200
+      }
+    ],
+    "6. Jobs page /jobs with skill gap and \"I want this\" (R3).": [
+      {
+        "executionId": "b13f2d46-1608-4f5b-aa3f-20b0d3fa1a2f",
+        "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
+        "timestamp": 1797602367946
+      },
+      {
+        "executionId": "b13f2d46-1608-4f5b-aa3f-20b0d3fa1a2f",
+        "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
+        "timestamp": 1797604226913
+      },
+      {
+        "executionId": "236c8888-5d09-4e68-8bf3-ab4a5f447c5b",
+        "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
+        "timestamp": 1797604565911
+      },
+      {
+        "executionId": "236c8888-5d09-4e68-8bf3-ab4a5f447c5b",
+        "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
+        "timestamp": 1797604895572
+      }
+    ],
+    "7. Employer page /employer/:jobId (R4).": [
+      {
+        "executionId": "b13f2d46-1608-4f5b-aa3f-20b0d3fa1a2f",
+        "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
+        "timestamp": 1797602368158
+      },
+      {
+        "executionId": "236c8888-5d09-4e68-8bf3-ab4a5f447c5b",
+        "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
+        "timestamp": 1797604909818
+      },
+      {
+        "executionId": "236c8888-5d09-4e68-8bf3-ab4a5f447c5b",
+        "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
+        "timestamp": 1797605303156
+      }
+    ],
+    "8. Verify page /verify (R5).": [
+      {
+        "executionId": "b13f2d46-1608-4f5b-aa3f-20b0d3fa1a2f",
+        "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
+        "timestamp": 1797602368416
+      },
+      {
+        "executionId": "236c8888-5d09-4e68-8bf3-ab4a5f447c5b",
+        "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
+        "timestamp": 1797605323594
+      },
+      {
+        "executionId": "236c8888-5d09-4e68-8bf3-ab4a5f447c5b",
+        "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
+        "timestamp": 1797605577588
+      }
+    ],
+    "9. src/lib/fallback.ts deterministic responses for all 3 examiner steps (R7).": [
+      {
+        "executionId": "b13f2d46-1608-4f5b-aa3f-20b0d3fa1a2f",
+        "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
+        "timestamp": 1797602368633
+      },
+      {
+        "executionId": "236c8888-5d09-4e68-8bf3-ab4a5f447c5b",
+        "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
+        "timestamp": 1797605593854
+      },
+      {
+        "executionId": "236c8888-5d09-4e68-8bf3-ab4a5f447c5b",
+        "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
+        "timestamp": 1797606076623
+      }
+    ],
+    "10. Edge Function generate-lab (R7) + client call in api.ts with fallback. Test once.": [
+      {
+        "executionId": "b13f2d46-1608-4f5b-aa3f-20b0d3fa1a2f",
+        "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
+        "timestamp": 1797602368860
+      },
+      {
+        "executionId": "236c8888-5d09-4e68-8bf3-ab4a5f447c5b",
+        "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
+        "timestamp": 1797606095323
+      },
+      {
+        "executionId": "3d2cd8bb-de0c-45d9-a74c-826877bbd69e",
+        "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
+        "timestamp": 1797606924339
+      },
+      {
+        "executionId": "3d2cd8bb-de0c-45d9-a74c-826877bbd69e",
+        "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
+        "timestamp": 1797607209791
+      }
+    ],
+    "11. Edge Function inspect-interrogate (R7). Test once.": [
+      {
+        "executionId": "b13f2d46-1608-4f5b-aa3f-20b0d3fa1a2f",
+        "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
+        "timestamp": 1797602369276
+      },
+      {
+        "executionId": "3d2cd8bb-de0c-45d9-a74c-826877bbd69e",
+        "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
+        "timestamp": 1797607220834
+      }
+    ],
+    "12. Edge Function final-verdict (R7). Test once.": [
+      {
+        "executionId": "b13f2d46-1608-4f5b-aa3f-20b0d3fa1a2f",
+        "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
+        "timestamp": 1797602369498
+      }
+    ],
+    "13. Lab UI /lab/:sessionId (R6): task -> 2 questions with CountdownRing (35s, paste disabled) -> verdict ->": [
+      {
+        "executionId": "b13f2d46-1608-4f5b-aa3f-20b0d3fa1a2f",
+        "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
+        "timestamp": 1797602369692
+      }
+    ],
+    "14. useProctorGuard + lab status bar + Stage Demo Mode (R8). Manually test tab switch.": [
+      {
+        "executionId": "b13f2d46-1608-4f5b-aa3f-20b0d3fa1a2f",
+        "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
+        "timestamp": 1797602369950
+      }
+    ],
+    "15. README final (R10) from docs/AGENT_LOG.md; deploy notes.": [
+      {
+        "executionId": "b13f2d46-1608-4f5b-aa3f-20b0d3fa1a2f",
+        "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
+        "timestamp": 1797602370142
+      }
+    ],
+    "16. Full loop check + 375px check + incognito test on production URL.": [
+      {
+        "executionId": "b13f2d46-1608-4f5b-aa3f-20b0d3fa1a2f",
+        "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
+        "timestamp": 1797602370385
+      }
+    ],
+    "17. (OPTIONAL, Saturday only if all done) useVisionGuard face presence, labelled experimental.": [
+      {
+        "executionId": "b13f2d46-1608-4f5b-aa3f-20b0d3fa1a2f",
+        "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
+        "timestamp": 1797602370600
+      }
+    ]
+  }
+}

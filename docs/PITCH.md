@@ -1,5 +1,9 @@
 # PITCH.md
 
+## Headline
+Vouch: Get hired on proof, not CVs.
+Subline: The job platform where AI verifies what you can do, then matches you with employers who need it.
+
 ## One line
 "Jobberman helps you write a better CV. Vouch makes the CV unnecessary — your proof travels with you."
 Other AI tools apply more. Vouch applies with proof.
@@ -17,6 +21,15 @@ One flagged-cheating stat: Fabric found 38.5% of 19,368 AI interviews flagged (J
 - Fabric etc.: anti-cheat interviews for employers. Vouch: portable result for the candidate.
 
 ## Hard judge questions
+- "How does the AI verify?" -> Practical task, graded against a fixed rubric written in advance, then 2 questions
+  about the candidate's OWN answer. Every card keeps the evidence (task, answer, explanations, integrity log)
+  so an employer can check it. The card summarises proof; it is not a final judgement.
+- "What if the AI is wrong?" -> 3 outcomes: Verified / Needs review / Not verified. Low confidence goes to
+  Needs review, never to a pass. Evidence is open on every card.
+- "What if someone else takes the test?" -> Today we verify the skill, not the identity (webcam presence only).
+  ID checks (e.g. NIN) come after the summit.
+- "What if a young person has a bad day?" -> Failures are never public; only passed cards appear. Retake with a
+  different task, fair 35s timing, practice round. "Vouch never punishes a bad day. It only shows what you've proven."
 - "What if ChatGPT/Jobberman adds this?" → Vouch is a trust layer they can plug into; Kwara-first data.
 - "Can't people still cheat with a phone?" → We detect and flag, we don't claim to block. The AI
   questions about your own answer are the real test.

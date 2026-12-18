@@ -23,7 +23,7 @@
 - [ ] Implement `/u/:slug` in `src/app/Wallet.tsx`, reading the sample data.
 - [ ] Build `src/components/SkillCard.tsx` and `src/components/IntegrityBadge.tsx` using the locked design system.
 - [ ] Stack the wallet cards in Apple Wallet style, with about 64px of each card visible; tap/click lifts and expands a card.
-- [ ] Animate a new skill card sliding up into the stack with the DESIGN.md soft glow (400ms).
+- [ ] Animate a new skill card sliding up into the stack with the docs/DESIGN.md soft glow (400ms).
 - [ ] Verify the wallet layout at 375px wide.
 
 ## 5. Build jobs and the skill-gap application flow

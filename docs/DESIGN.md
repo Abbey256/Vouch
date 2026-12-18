@@ -12,11 +12,11 @@ Feel: calm, premium, trustworthy. The Verified Skill Card is the hero. Everythin
 ## Brand / logo
 Official logo: docs/assets/vouch-logo.jpeg (stacked-card check mark, teal -> green, on near-black).
 Logo colours: Teal #0E7A8A -> Green #1DBF84, background #0B1117. The gradient is allowed IN THE LOGO ONLY.
-Use the logo in: nav bar (small), Home hero, favicon, README, slides. Tagline: "Verified Skill Wallet".
+Use the logo in: nav bar (small), Home hero, favicon, README, slides. Headline: "Get hired on proof, not CVs." (logo image still reads "Verified Skill Wallet"; fine as product descriptor).
 
 ## Tokens
 - Font: Inter (400/500/600), fallback -apple-system, "SF Pro Display", system-ui.
-  Sizes: 12, 14, 16, 20, 28, 40. Headings letter-spacing -0.02em.
+  Sizes: 12, 14, 16, 20, 28, 40. Display sizes 56 and 96 allowed ONLY on the landing page (hero headline, big stat). Headings letter-spacing -0.02em.
 - Background #F5F5F7 (Apple light grey) · Surface #FFFFFF · Border rgba(0,0,0,0.08)
 - Text #1D1D1F · Muted #6E6E73
 - Accent (verified + primary button) #0F7B5F · hover #0B5F49 · soft #E7F3EF

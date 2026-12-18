@@ -1,7 +1,7 @@
 # AGENTS.md — READ THIS FIRST (any AI agent: GitHub Copilot in VS Code, Kiro, Cursor, Claude...)
 
 You are helping build **Vouch** at the Kwara AI Summit 2.0 Hackathon (Work track).
-Before ANY task, read: AGENTS.md, PLAN.md, DESIGN.md. They are the source of truth.
+Before ANY task, read: AGENTS.md, docs/PLAN.md, docs/DESIGN.md. They are the source of truth.
 
 ## Product in one line
 Jobberman helps you write a better CV. Vouch makes the CV unnecessary: a candidate-owned
@@ -43,7 +43,7 @@ supabase/
 ## Hard rules
 1. ONE task per prompt. Do only what was asked. Stop and report when done.
 2. Do NOT add features, pages, libraries, colours or fonts not listed here. Ask first.
-3. Do NOT change the design system. Follow DESIGN.md exactly.
+3. Do NOT change the design system. Follow docs/DESIGN.md exactly.
 4. Sample data ONLY. No real names, phones, emails, NIN or certificates.
 5. Never put API keys in frontend code. Use Supabase Edge Functions + env vars.
 6. Wording: the app DETECTS and FLAGS suspicious behaviour. Never write "blocks cheating",
@@ -53,6 +53,7 @@ supabase/
 8. Keep TypeScript building with zero errors. Run `npm run build` before saying "done".
 9. After each task, list the files you changed so the human can review the diff and commit.
 10. If something in the request conflicts with this file, STOP and ask.
+11. After each task, add a row to `docs/AGENT_LOG.md` recording what the user asked, what you did, what went wrong, and how it was tested. Put exactly `ME: ?` in the "What I fixed or decided myself" column; never fill it in. Ask the user one short question about their own decision.
 
 ## Out of scope (do not build)
 Auth/signup, payments, chat, email, NIN/school integration, auto-apply agent, video storage,

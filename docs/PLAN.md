@@ -46,7 +46,7 @@ moonshotai/kimi-k2.7-code, anthropic/claude-haiku-5.5, anthropic/claude-sonnet-5
   about the candidate's own work.
 
 ## Judging map
-Impact 25% · Building with AI agents 25% (AGENT_LOG.md!) · Innovation 20% · Feasibility 15% · Presentation 15%
+Impact 25% · Building with AI agents 25% (docs/AGENT_LOG.md!) · Innovation 20% · Feasibility 15% · Presentation 15%
 
 ## Future (slides only)
 Vouch Agent that finds jobs and applies with verified proof · NIN / school record checks ·
