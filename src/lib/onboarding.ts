@@ -1,4 +1,10 @@
+import type { ExtractedClaim } from './types'
+
 export type EmployerType = 'barber' | 'shop' | 'startup' | 'SME'
+
+function isEmployerType(value: unknown): value is EmployerType {
+  return value === 'barber' || value === 'shop' || value === 'startup' || value === 'SME'
+}
 
 export type OnboardingData =
   | {
@@ -7,6 +13,8 @@ export type OnboardingData =
       initials: string
       careerGoal: string
       slug: string
+      location: string
+      claims: ExtractedClaim[]
     }
   | {
       role: 'employer'
@@ -38,29 +46,87 @@ export function createPersonSlug(
   return slug
 }
 
-function isOnboardingData(value: unknown): value is OnboardingData {
+function isExtractedClaim(value: unknown): value is ExtractedClaim {
   if (typeof value !== 'object' || value === null) return false
+  const claim = value as Record<string, unknown>
+
+  return (
+    typeof claim.id === 'string' &&
+    claim.id.length > 0 &&
+    (claim.category === 'education' ||
+      claim.category === 'work' ||
+      claim.category === 'skill' ||
+      claim.category === 'character') &&
+    typeof claim.title === 'string' &&
+    claim.title.length > 0 &&
+    claim.title.length <= 120 &&
+    typeof claim.description === 'string' &&
+    claim.description.length > 0 &&
+    claim.description.length <= 500 &&
+    (claim.skillName === null ||
+      claim.skillName === 'Business Operations (Excel)' ||
+      claim.skillName === 'JavaScript Bug Fix') &&
+    (claim.category === 'skill' || claim.skillName === null) &&
+    (claim.status === 'CLAIMED' ||
+      claim.status === 'VERIFIED' ||
+      claim.status === 'NEEDS_REVIEW')
+  )
+}
+
+function normalizeOnboardingData(value: unknown): OnboardingData | null {
+  if (typeof value !== 'object' || value === null) return null
 
   const data = value as Record<string, unknown>
 
   if (data.role === 'person') {
-    return (
-      typeof data.fullName === 'string' &&
-      typeof data.initials === 'string' &&
-      typeof data.careerGoal === 'string' &&
-      typeof data.slug === 'string' &&
-      data.slug.length > 0
-    )
+    if (
+      typeof data.fullName !== 'string' ||
+      typeof data.initials !== 'string' ||
+      typeof data.careerGoal !== 'string' ||
+      typeof data.slug !== 'string' ||
+      data.slug.length === 0
+    ) {
+      return null
+    }
+
+    const claims =
+      data.claims === undefined
+        ? []
+        : Array.isArray(data.claims) &&
+            data.claims.length <= 20 &&
+            data.claims.every(isExtractedClaim)
+          ? data.claims
+          : null
+    if (!claims) return null
+
+    return {
+      role: 'person',
+      fullName: data.fullName,
+      initials: data.initials,
+      careerGoal: data.careerGoal,
+      slug: data.slug,
+      location:
+        typeof data.location === 'string' && data.location.trim()
+          ? data.location
+          : 'Ilorin, Kwara',
+      claims,
+    }
   }
 
   if (data.role === 'employer') {
-    return (
+    if (
       typeof data.companyName === 'string' &&
-      ['barber', 'shop', 'startup', 'SME'].includes(String(data.companyType))
-    )
+      isEmployerType(data.companyType)
+    ) {
+      return {
+        role: 'employer',
+        companyName: data.companyName,
+        companyType: data.companyType,
+      }
+    }
   }
 
-  return false
+  return null
 }
 
 export function saveOnboardingData(data: OnboardingData) {
@@ -102,10 +168,11 @@ export function readOnboardingData(): OnboardingData | null {
     return null
   }
 
-  if (!isOnboardingData(parsed)) {
+  const normalized = normalizeOnboardingData(parsed)
+  if (!normalized) {
     console.error('The saved demo onboarding profile has an invalid shape.')
     return null
   }
 
-  return parsed
+  return normalized
 }

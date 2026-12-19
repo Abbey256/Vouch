@@ -9,7 +9,7 @@ export interface PrivacyRow {
 export const privacyRows: PrivacyRow[] = [
   {
     topic: 'Data',
-    demo: 'Fictional sample data only. Nothing real is collected. It is kept in your browser (localStorage) and in a demo database.',
+    demo: 'Use fictional sample data only. Profile details and extracted claims are kept in browser localStorage. When AI extraction is configured, submitted CV text is sent through a Supabase Edge Function to OpenRouter.',
     production:
       'Only what the user adds, encrypted. The user can export or delete their data at any time.',
   },
@@ -39,7 +39,7 @@ export const privacyRows: PrivacyRow[] = [
   },
   {
     topic: 'Law',
-    demo: 'Not applicable to the demo, which holds no real personal data.',
+    demo: 'This demo is designed for fictional sample data only. Do not enter real personal data.',
     production:
       'The production service will follow the Nigeria Data Protection Act 2023 (NDPA) and NDPC guidance. Minors only with parental consent (Vouch Junior, roadmap).',
   },

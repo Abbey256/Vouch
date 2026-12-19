@@ -25,6 +25,18 @@ export interface WalletItem {
 
 export type VerificationStatus = 'VERIFIED' | 'FLAGGED' | 'NEEDS_REVIEW';
 
+export type ClaimCategory = 'education' | 'work' | 'skill' | 'character';
+export type ClaimStatus = 'CLAIMED' | 'VERIFIED' | 'NEEDS_REVIEW';
+
+export interface ExtractedClaim {
+  id: string;
+  category: ClaimCategory;
+  title: string;
+  description: string;
+  skillName: string | null;
+  status: ClaimStatus;
+}
+
 export interface Telemetry {
   tabExits: number;
   blurs: number;

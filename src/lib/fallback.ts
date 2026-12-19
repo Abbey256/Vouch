@@ -7,6 +7,7 @@ import type {
   FinalVerdict,
   Telemetry,
   VerificationStatus,
+  ExtractedClaim,
 } from './types';
 
 /**
@@ -306,4 +307,59 @@ export function finalVerdictFallback(
     badgeSummary,
     transcriptSummary,
   };
+}
+
+export function extractClaimsFallback(cvText: string): ExtractedClaim[] {
+  const claims: ExtractedClaim[] = [];
+  const sectionPattern =
+    /(?:^|\s)(education|work|experience|skills?|character|qualities|personal qualities)\s*:\s*([\s\S]*?)(?=\s+(?:education|work|experience|skills?|character|qualities|personal qualities)\s*:|$)/gi;
+
+  for (const section of cvText.matchAll(sectionPattern)) {
+    const label = section[1].toLowerCase();
+    const value = section[2].trim();
+    if (!value) continue;
+
+    const category: ExtractedClaim['category'] =
+      label === 'education'
+        ? 'education'
+        : label === 'work' || label === 'experience'
+          ? 'work'
+          : label === 'character' || label.includes('qualit')
+            ? 'character'
+            : 'skill';
+
+    const entries =
+      category === 'skill'
+        ? value.split(/[,;|]/).map((entry) => entry.trim()).filter(Boolean)
+        : [value];
+
+    for (const entry of entries) {
+      const skillName =
+        category !== 'skill'
+          ? null
+          : /business operations\s*\(excel\)|\bexcel\b/i.test(entry)
+            ? 'Business Operations (Excel)'
+            : /javascript bug fix/i.test(entry)
+              ? 'JavaScript Bug Fix'
+              : null;
+
+      claims.push({
+        id: `claim-${claims.length + 1}`,
+        category,
+        title:
+          category === 'education'
+            ? 'Education'
+            : category === 'work'
+              ? 'Experience'
+              : category === 'character'
+                ? 'Character'
+                : (skillName ?? entry).slice(0, 120),
+        description: entry.slice(0, 500),
+        skillName,
+        status: 'CLAIMED',
+      });
+    }
+  }
+
+  return claims.slice(0, 20);
 }

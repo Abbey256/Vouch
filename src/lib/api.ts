@@ -1,10 +1,10 @@
 // API helper functions for Vouch MVP
-// Uses seed data for demo (no Supabase calls yet)
+// Uses sample data and validated Edge Function calls with deterministic fallbacks.
 
 import { profiles, walletItems, skillVerifications, jobs } from './seed';
-import type { Profile, WalletItem, SkillVerification, Job, Application, LabTemplate, InspectResult, FinalVerdict, DefenseQA, Telemetry } from './types';
+import type { Profile, WalletItem, SkillVerification, Job, Application, LabTemplate, InspectResult, FinalVerdict, DefenseQA, Telemetry, ExtractedClaim } from './types';
 import { supabase, isSupabaseConfigured } from './supabase';
-import { generateLabFallback, inspectInterrogateFallback, finalVerdictFallback } from './fallback';
+import { generateLabFallback, inspectInterrogateFallback, finalVerdictFallback, extractClaimsFallback } from './fallback';
 import { readOnboardingData } from './onboarding';
 
 const skillVerificationStorageKey = 'vouch.skillVerifications';
@@ -59,11 +59,83 @@ export function getCurrentPersonProfile(): Profile | null {
     id: `demo-person-${onboarding.slug}`,
     slug: onboarding.slug,
     full_name: onboarding.fullName,
-    headline: onboarding.careerGoal,
-    location: 'Ilorin, Kwara',
+    headline: onboarding.careerGoal || 'Vouch profile',
+    location: onboarding.location,
     bio: '',
     avatar_initials: onboarding.initials,
   };
+}
+
+const supportedClaimSkills = [
+  'Business Operations (Excel)',
+  'JavaScript Bug Fix',
+];
+
+function isExtractedClaim(value: unknown): value is ExtractedClaim {
+  if (typeof value !== 'object' || value === null) return false;
+  const claim = value as Record<string, unknown>;
+
+  return (
+    typeof claim.id === 'string' &&
+    (claim.category === 'education' ||
+      claim.category === 'work' ||
+      claim.category === 'skill' ||
+      claim.category === 'character') &&
+    typeof claim.title === 'string' &&
+    claim.title.length > 0 &&
+    claim.title.length <= 120 &&
+    typeof claim.description === 'string' &&
+    claim.description.length > 0 &&
+    claim.description.length <= 500 &&
+    (claim.skillName === null ||
+      (typeof claim.skillName === 'string' &&
+        supportedClaimSkills.includes(claim.skillName))) &&
+    (claim.category === 'skill' || claim.skillName === null) &&
+    claim.status === 'CLAIMED'
+  );
+}
+
+function isExtractClaimsResponse(
+  value: unknown,
+): value is { claims: ExtractedClaim[] } {
+  if (typeof value !== 'object' || value === null) return false;
+  const response = value as Record<string, unknown>;
+  return (
+    Array.isArray(response.claims) &&
+    response.claims.length <= 20 &&
+    response.claims.every(isExtractedClaim)
+  );
+}
+
+export async function extractClaims(cvText: string): Promise<ExtractedClaim[]> {
+  const normalizedText = cvText.trim();
+  if (!normalizedText) {
+    throw new Error('Add fictional CV text before extracting claims.');
+  }
+  if (normalizedText.length > 20000) {
+    throw new Error('CV text must be 20,000 characters or fewer.');
+  }
+
+  if (isSupabaseConfigured() && supabase) {
+    try {
+      const { data, error } = await supabase.functions.invoke('extract-claims', {
+        body: { cvText: normalizedText },
+      });
+
+      if (error) {
+        console.warn('Claims extraction failed; using the local fallback:', error);
+        return extractClaimsFallback(normalizedText);
+      }
+
+      if (isExtractClaimsResponse(data)) return data.claims;
+
+      console.warn('Invalid claims response; using the local fallback.');
+    } catch (error) {
+      console.warn('Claims extraction request failed; using the local fallback:', error);
+    }
+  }
+
+  return extractClaimsFallback(normalizedText);
 }
 
 export async function getProfileBySlug(slug: string): Promise<Profile | null> {
