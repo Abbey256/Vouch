@@ -8,14 +8,20 @@ import {
   getSkillVerifications,
   getWalletItems,
 } from '@/lib/api'
-import { createShareableWalletItems } from '@/lib/share'
-import type { Profile, ShareableWalletItem } from '@/lib/types'
+import {
+  createShareableWalletItems,
+  decodeSharedVouch,
+  type SharedProfile,
+} from '@/lib/share'
+import type { ShareableWalletItem } from '@/lib/types'
 
 export default function SharedVouch() {
   const { slug } = useParams<{ slug: string }>()
   const [searchParams] = useSearchParams()
+  const hasDataParam = searchParams.has('data')
+  const dataParam = searchParams.get('data') ?? ''
   const itemParam = searchParams.get('items') ?? ''
-  const [profile, setProfile] = useState<Profile | null>(null)
+  const [profile, setProfile] = useState<SharedProfile | null>(null)
   const [visibleItems, setVisibleItems] = useState<ShareableWalletItem[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -31,6 +37,21 @@ export default function SharedVouch() {
 
       setLoading(true)
       setError('')
+
+      if (hasDataParam) {
+        const payload = decodeSharedVouch(dataParam, slug)
+        if (!payload) {
+          setProfile(null)
+          setVisibleItems([])
+          setError('This share link is invalid or incomplete.')
+        } else {
+          setProfile(payload.profile)
+          setVisibleItems(payload.items)
+        }
+        setLoading(false)
+        return
+      }
+
       try {
         const profileData = await getProfileBySlug(slug)
         if (!active) return
@@ -71,7 +92,7 @@ export default function SharedVouch() {
     return () => {
       active = false
     }
-  }, [itemParam, slug])
+  }, [dataParam, hasDataParam, itemParam, slug])
 
   if (loading) {
     return (

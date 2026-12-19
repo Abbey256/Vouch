@@ -9,7 +9,7 @@ import {
   getSkillVerifications,
   getWalletItems,
 } from '@/lib/api'
-import { createShareableWalletItems } from '@/lib/share'
+import { createShareableWalletItems, encodeSharedVouch } from '@/lib/share'
 import type {
   Profile,
   ShareableWalletItem,
@@ -124,14 +124,23 @@ export default function Wallet() {
   async function copyShareLink() {
     if (!profile || selectedIds.size === 0) return
 
-    const query = new URLSearchParams({
-      items: [...selectedIds].join(','),
-    })
-    const shareUrl = `${window.location.origin}/v/${profile.slug}?${query}`
+    const selectedItems = shareableItems.filter((item) =>
+      selectedIds.has(item.id),
+    )
+    if (selectedItems.length === 0) return
+
+    const shareUrl = new URL(
+      `/v/${encodeURIComponent(profile.slug)}`,
+      window.location.origin,
+    )
+    shareUrl.searchParams.set(
+      'data',
+      encodeSharedVouch(profile, selectedItems),
+    )
 
     setShareMessage('')
     try {
-      await navigator.clipboard.writeText(shareUrl)
+      await navigator.clipboard.writeText(shareUrl.toString())
       setCopySuccess(true)
       setShareMessage('Share link copied.')
       window.setTimeout(() => setCopySuccess(false), 2000)
