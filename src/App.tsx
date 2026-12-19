@@ -7,6 +7,7 @@ import Privacy from './app/Privacy'
 import Start from './app/Start'
 import StartEmployer from './app/StartEmployer'
 import StartPerson from './app/StartPerson'
+import SharedVouch from './app/SharedVouch'
 import Verify from './app/Verify'
 import Wallet from './app/Wallet'
 
@@ -15,6 +16,7 @@ function App() {
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/u/:slug" element={<Wallet />} />
+      <Route path="/v/:slug" element={<SharedVouch />} />
       <Route path="/verify" element={<Verify />} />
       <Route path="/lab/:sessionId" element={<Lab />} />
       <Route path="/jobs" element={<Jobs />} />

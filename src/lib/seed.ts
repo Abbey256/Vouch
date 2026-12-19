@@ -374,6 +374,7 @@ export const jobs: Job[] = [
     location: 'Ilorin, Kwara',
     required_skills_json: ['JavaScript Bug Fix'],
     summary: 'Build modern web applications for local businesses. Work with a small team on client projects. Strong debugging skills required.',
+    source: 'web-simulated',
   },
   {
     id: '880e8400-e29b-41d4-a716-446655440003',
@@ -382,6 +383,7 @@ export const jobs: Job[] = [
     location: 'Offa, Kwara',
     required_skills_json: ['Business Operations (Excel)'],
     summary: 'Analyze logistics data, create reports, and optimize delivery routes. Advanced Excel skills essential. SQL knowledge a plus.',
+    source: 'web-simulated',
   },
 ];
 

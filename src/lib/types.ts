@@ -37,6 +37,23 @@ export interface ExtractedClaim {
   status: ClaimStatus;
 }
 
+export type ShareableItemCategory =
+  | ClaimCategory
+  | 'project'
+  | 'impact'
+  | 'endorsement';
+
+export interface ShareableWalletItem {
+  id: string;
+  category: ShareableItemCategory;
+  title: string;
+  summary: string;
+  status: ClaimStatus;
+  organization?: string;
+  score?: number;
+  verifiedAt?: string;
+}
+
 export interface Telemetry {
   tabExits: number;
   blurs: number;
@@ -75,6 +92,7 @@ export interface Job {
   location: string;
   required_skills_json: string[];
   summary: string;
+  source?: 'seed' | 'web-simulated';
 }
 
 export interface Application {

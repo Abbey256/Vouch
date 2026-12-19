@@ -66,6 +66,16 @@ export function getCurrentPersonProfile(): Profile | null {
   };
 }
 
+export function getPersonClaims(profileId: string): ExtractedClaim[] {
+  const profile = getCurrentPersonProfile();
+  if (!profile || profile.id !== profileId) return [];
+
+  const onboarding = readOnboardingData();
+  return onboarding?.role === 'person' && onboarding.slug === profile.slug
+    ? onboarding.claims
+    : [];
+}
+
 const supportedClaimSkills = [
   'Business Operations (Excel)',
   'JavaScript Bug Fix',
@@ -243,8 +253,9 @@ export async function saveApplication(jobId: string, profileId: string): Promise
   const verifications = (await getSkillVerifications(profileId)).filter(
     v => v.profile_id === profileId && v.status === 'VERIFIED'
   );
-  
-  const items = walletItems.filter(item => item.profile_id === profileId);
+  if (verifications.length === 0) {
+    throw new Error('Verify at least one skill before applying with Vouch.');
+  }
   
   const application: Application = {
     id: `app-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
@@ -253,7 +264,7 @@ export async function saveApplication(jobId: string, profileId: string): Promise
     snapshot_json: {
       profile,
       verifications,
-      wallet_items: items,
+      wallet_items: [],
     },
     applied_at: new Date().toISOString(),
   };
