@@ -34,11 +34,11 @@ export function HeroProfileCard() {
     >
       <div className="flex items-center gap-4">
         <span className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-accent text-20 font-semibold">
-          TA
+          SC
         </span>
         <div className="min-w-0">
-          <p className="font-display text-20 font-semibold tracking-[-0.02em]">Tunde Ade</p>
-          <p className="text-14 text-white/75">Business Operations &amp; Frontend Developer</p>
+          <p className="font-display text-20 font-semibold tracking-[-0.02em]">Sample Candidate</p>
+          <p className="text-14 text-white/75">Your skills, verified</p>
           <p className="mt-1 flex items-center gap-1 text-12 text-white/75">
             <MapPin aria-hidden="true" size={12} strokeWidth={1.5} />
             Ilorin, Kwara

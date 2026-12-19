@@ -46,7 +46,7 @@ export function SiteNav({ showLinks = true }: { showLinks?: boolean }) {
 
         <Link
           className="inline-flex min-h-11 items-center rounded-pill border border-border bg-white px-4 py-2 text-14 font-semibold text-text hover:bg-accent-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-          to="/u/tunde-ade"
+          to="/start"
         >
           Build my Vouch
         </Link>

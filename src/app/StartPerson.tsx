@@ -4,9 +4,9 @@ import { ArrowLeft, ArrowRight, Check, LoaderCircle, LogIn } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { OnboardingShell } from './OnboardingShell'
 import { profiles } from '@/lib/seed'
-import { saveOnboardingData } from '@/lib/onboarding'
+import { createPersonSlug, saveOnboardingData } from '@/lib/onboarding'
 
-const sampleProfile = profiles[0]
+const reservedSlugs = profiles.map(profile => profile.slug)
 const careerGoals = [
   'AI engineer',
   'Operations assistant',
@@ -17,8 +17,8 @@ const careerGoals = [
 export default function StartPerson() {
   const navigate = useNavigate()
   const [step, setStep] = useState(1)
-  const [fullName, setFullName] = useState(sampleProfile.full_name)
-  const [initials, setInitials] = useState(sampleProfile.avatar_initials)
+  const [fullName, setFullName] = useState('Sample Candidate')
+  const [initials, setInitials] = useState('SC')
   const [careerGoal, setCareerGoal] = useState(careerGoals[1])
   const [ninChecked, setNinChecked] = useState(false)
   const [error, setError] = useState('')
@@ -46,13 +46,15 @@ export default function StartPerson() {
     }
 
     try {
+      const slug = createPersonSlug(fullName.trim(), reservedSlugs)
       saveOnboardingData({
         role: 'person',
         fullName: fullName.trim(),
         initials: initials.trim().toUpperCase(),
         careerGoal,
+        slug,
       })
-      navigate('/u/tunde-ade')
+      navigate(`/u/${slug}`)
     } catch (saveError) {
       if (!(saveError instanceof DOMException)) throw saveError
       console.error('Unable to save the demo profile in browser storage.', saveError)

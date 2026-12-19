@@ -16,6 +16,7 @@ export default function Wallet() {
   const [verifications, setVerifications] = useState<SkillVerification[]>([]);
   const [walletItems, setWalletItems] = useState<WalletItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [copySuccess, setCopySuccess] = useState(false);
 
   useEffect(() => {
@@ -33,6 +34,9 @@ export default function Wallet() {
         setProfile(profileData);
         setVerifications(verificationsData);
         setWalletItems(itemsData);
+      } catch (error) {
+        console.error('Failed to load wallet data:', error);
+        setLoadError('Unable to load this wallet. Reset the demo and try again.');
       } finally {
         setLoading(false);
       }
@@ -55,6 +59,14 @@ export default function Wallet() {
     return (
       <div className="min-h-screen bg-[#F5F5F7] flex items-center justify-center">
         <div className="text-[#6E6E73] text-base">Loading...</div>
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className="min-h-screen bg-[#F5F5F7] flex items-center justify-center px-4">
+        <p className="text-center text-[#B42318]" role="alert">{loadError}</p>
       </div>
     );
   }

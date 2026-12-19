@@ -21,5 +21,5 @@ status: 'VERIFIED'|'NEEDS_REVIEW'|'NOT_VERIFIED', verifiedAt }
 Telemetry { tabExits, blurs, fullscreenExits, pasteAttempts, extendedScreen, stageDemoMode }
 
 ## Demo loop
-/ -> /u/tunde-ade -> /jobs (gap: Excel) -> /verify -> /lab -> verdict -> wallet (new card glows)
+/ -> /start/person -> /u/:slug (fresh wallet) -> /jobs (gap: Excel) -> /verify -> /lab -> verdict -> wallet (new card glows)
 -> /jobs "I want this" -> /employer/880e8400-e29b-41d4-a716-446655440001 (3 verified candidates).

@@ -1,15 +1,78 @@
 // API helper functions for Vouch MVP
 // Uses seed data for demo (no Supabase calls yet)
 
-import { profiles, walletItems, skillVerifications, jobs, checkJobMatch as seedCheckJobMatch } from './seed';
+import { profiles, walletItems, skillVerifications, jobs } from './seed';
 import type { Profile, WalletItem, SkillVerification, Job, Application, LabTemplate, InspectResult, FinalVerdict, DefenseQA, Telemetry } from './types';
 import { supabase, isSupabaseConfigured } from './supabase';
 import { generateLabFallback, inspectInterrogateFallback, finalVerdictFallback } from './fallback';
+import { readOnboardingData } from './onboarding';
+
+const skillVerificationStorageKey = 'vouch.skillVerifications';
+const localApplications: Application[] = [];
+
+function isStoredSkillVerification(value: unknown): value is SkillVerification {
+  if (typeof value !== 'object' || value === null) return false;
+  const verification = value as Record<string, unknown>;
+  return (
+    typeof verification.id === 'string' &&
+    typeof verification.profile_id === 'string' &&
+    typeof verification.skill_name === 'string' &&
+    typeof verification.lab_prompt === 'string' &&
+    typeof verification.user_submission === 'string' &&
+    Array.isArray(verification.defense_qa_json) &&
+    typeof verification.telemetry_json === 'object' &&
+    verification.telemetry_json !== null &&
+    typeof verification.score === 'number' &&
+    (verification.status === 'VERIFIED' ||
+      verification.status === 'FLAGGED' ||
+      verification.status === 'NEEDS_REVIEW') &&
+    typeof verification.verified_at === 'string'
+  );
+}
+
+function readStoredSkillVerifications(): SkillVerification[] {
+  const stored = window.localStorage.getItem(skillVerificationStorageKey);
+  if (!stored) return [];
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(stored);
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) throw error;
+    console.error('Saved skill verification data is not valid JSON.', error);
+    throw new Error('Saved skill data is invalid. Reset the demo and try again.');
+  }
+
+  if (!Array.isArray(parsed) || !parsed.every(isStoredSkillVerification)) {
+    console.error('Saved skill verification data has an invalid shape.');
+    throw new Error('Saved skill data is invalid. Reset the demo and try again.');
+  }
+
+  return parsed;
+}
+
+export function getCurrentPersonProfile(): Profile | null {
+  const onboarding = readOnboardingData();
+  if (!onboarding || onboarding.role !== 'person') return null;
+
+  return {
+    id: `demo-person-${onboarding.slug}`,
+    slug: onboarding.slug,
+    full_name: onboarding.fullName,
+    headline: onboarding.careerGoal,
+    location: 'Ilorin, Kwara',
+    bio: '',
+    avatar_initials: onboarding.initials,
+  };
+}
 
 export async function getProfileBySlug(slug: string): Promise<Profile | null> {
   // Simulate network delay
   await new Promise(resolve => setTimeout(resolve, 100));
   
+  const currentPerson = getCurrentPersonProfile();
+  if (currentPerson?.slug === slug) return currentPerson;
+
   const profile = profiles.find(p => p.slug === slug);
   return profile || null;
 }
@@ -26,9 +89,26 @@ export async function getSkillVerifications(profileId: string): Promise<SkillVer
   await new Promise(resolve => setTimeout(resolve, 100));
   
   // Only return VERIFIED and NEEDS_REVIEW cards (never FLAGGED or failed attempts)
-  return skillVerifications.filter(
+  const savedVerifications = readStoredSkillVerifications().filter(
+    verification => verification.profile_id === profileId
+  );
+
+  return [...skillVerifications, ...savedVerifications].filter(
     v => v.profile_id === profileId && 
     (v.status === 'VERIFIED' || v.status === 'NEEDS_REVIEW')
+  );
+}
+
+export function saveSkillVerification(verification: SkillVerification): void {
+  const currentPerson = getCurrentPersonProfile();
+  if (!currentPerson || verification.profile_id !== currentPerson.id) {
+    throw new Error('A signed-up demo profile is required to save this skill card.');
+  }
+
+  const savedVerifications = readStoredSkillVerifications();
+  window.localStorage.setItem(
+    skillVerificationStorageKey,
+    JSON.stringify([...savedVerifications, verification])
   );
 }
 
@@ -43,7 +123,27 @@ export async function checkJobMatch(profileId: string, jobId: string) {
   // Simulate network delay
   await new Promise(resolve => setTimeout(resolve, 100));
   
-  return seedCheckJobMatch(profileId, jobId);
+  const job = jobs.find(candidate => candidate.id === jobId);
+  if (!job) return null;
+
+  const verifiedSkills = (await getSkillVerifications(profileId))
+    .filter(verification => verification.status === 'VERIFIED')
+    .map(verification => verification.skill_name);
+  const matchedSkills = job.required_skills_json.filter(skill =>
+    verifiedSkills.includes(skill)
+  );
+  const missingSkills = job.required_skills_json.filter(skill =>
+    !verifiedSkills.includes(skill)
+  );
+
+  return {
+    job,
+    matchedCount: matchedSkills.length,
+    totalRequired: job.required_skills_json.length,
+    matchedSkills,
+    missingSkills,
+    canApply: missingSkills.length === 0,
+  };
 }
 
 export async function getJobById(jobId: string): Promise<Job | null> {
@@ -55,19 +155,20 @@ export async function getJobById(jobId: string): Promise<Job | null> {
 }
 
 // In-memory applications store for demo
-const applications: Application[] = [];
-
 export async function saveApplication(jobId: string, profileId: string): Promise<Application> {
   // Simulate network delay
   await new Promise(resolve => setTimeout(resolve, 150));
   
   // Get profile data
-  const profile = profiles.find(p => p.id === profileId);
+  const currentPerson = getCurrentPersonProfile();
+  const profile = currentPerson?.id === profileId
+    ? currentPerson
+    : profiles.find(p => p.id === profileId);
   if (!profile) {
     throw new Error('Profile not found');
   }
   
-  const verifications = skillVerifications.filter(
+  const verifications = (await getSkillVerifications(profileId)).filter(
     v => v.profile_id === profileId && v.status === 'VERIFIED'
   );
   
@@ -85,7 +186,7 @@ export async function saveApplication(jobId: string, profileId: string): Promise
     applied_at: new Date().toISOString(),
   };
   
-  applications.push(application);
+  localApplications.push(application);
   
   return application;
 }
@@ -94,7 +195,11 @@ export async function getApplications(jobId: string): Promise<Application[]> {
   // Simulate network delay
   await new Promise(resolve => setTimeout(resolve, 100));
   
-  return applications.filter(app => app.job_id === jobId);
+  return localApplications.filter(app => app.job_id === jobId);
+}
+
+export function resetDemoApplications(): void {
+  localApplications.length = 0;
 }
 
 /**

@@ -4,7 +4,7 @@ Source of truth: AGENTS.md, docs/PLAN.md, docs/DESIGN.md. Sample data only. Dead
 ## R1 Landing page (/)
 WHEN a visitor opens / THEN show a 2-line hero ("Get hired on proof." / "Not CVs."), the wallet card stack,
 the Tunde story (3 lines), a big "64%" stat with source, and a "See it work. No login." CTA.
-Buttons: "I'm looking for work" -> /u/tunde-ade, "I'm hiring" -> /employer/880e8400-e29b-41d4-a716-446655440001. Max 4-5 sections. Works at 375px.
+Buttons: "I'm looking for work" -> /start/person, "I'm hiring" -> /employer/880e8400-e29b-41d4-a716-446655440001. Max 4-5 sections. Works at 375px.
 
 ## R2 Wallet (/u/:slug)
 WHEN opened THEN show profile header (name, headline, location, copy-link), Apple Wallet stacked Skill Cards

@@ -1,22 +1,28 @@
 // Lab.tsx — Skill verification lab: Pre-flight → Task → Questions → Verdict
 
 import { useEffect, useRef, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { Navigate, useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Monitor, AlertTriangle, Check, Clock, Shield, Flag, AlertCircle } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import CountdownRing from '../components/CountdownRing';
 import IntegrityStatusBar from '../components/IntegrityStatusBar';
 import useProctorGuard from '../hooks/useProctorGuard';
-import { generateLab, inspectAndInterrogate, finalVerdict } from '../lib/api';
+import {
+  finalVerdict,
+  generateLab,
+  getCurrentPersonProfile,
+  inspectAndInterrogate,
+  saveSkillVerification,
+} from '../lib/api';
 import type { LabTemplate, InspectResult, DefenseQA, FinalVerdict as FinalVerdictType, SkillVerification } from '../lib/types';
-import { skillVerifications } from '../lib/seed';
 
 type LabScreen = 'loading' | 'mobile-block' | 'preflight' | 'task' | 'question1' | 'question2' | 'verdict';
 
 export default function Lab() {
   const { sessionId } = useParams<{ sessionId: string }>();
   const navigate = useNavigate();
+  const currentProfile = getCurrentPersonProfile();
   const [screen, setScreen] = useState<LabScreen>('loading');
   const [labTemplate, setLabTemplate] = useState<LabTemplate | null>(null);
   const [submission, setSubmission] = useState('');
@@ -24,6 +30,8 @@ export default function Lab() {
   const [currentAnswer, setCurrentAnswer] = useState('');
   const [answers, setAnswers] = useState<DefenseQA[]>([]);
   const [verdict, setVerdict] = useState<FinalVerdictType | null>(null);
+  const [newVerificationId, setNewVerificationId] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState('');
   const [taskTimeRemaining, setTaskTimeRemaining] = useState(180);
   const [questionTimeRemaining, setQuestionTimeRemaining] = useState(35);
   
@@ -261,6 +269,9 @@ export default function Lab() {
   // Generate final verdict
   const generateVerdict = async (finalAnswers: DefenseQA[]) => {
     if (!labTemplate) return;
+    if (!currentProfile) {
+      throw new Error('A signed-up demo profile is required to save this skill card.');
+    }
 
     try {
       const result = await finalVerdict(
@@ -275,7 +286,7 @@ export default function Lab() {
       if (result.status === 'VERIFIED' || result.status === 'NEEDS_REVIEW') {
         const newVerification: SkillVerification = {
           id: `verif-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
-          profile_id: '550e8400-e29b-41d4-a716-446655440001', // Tunde's ID
+          profile_id: currentProfile.id,
           skill_name: labTemplate.skillName,
           lab_prompt: labTemplate.taskTitle,
           user_submission: submission,
@@ -286,8 +297,15 @@ export default function Lab() {
           verified_at: new Date().toISOString(),
         };
 
-        // Add to in-memory store
-        skillVerifications.push(newVerification);
+        try {
+          saveSkillVerification(newVerification);
+          setNewVerificationId(newVerification.id);
+        } catch (error) {
+          console.error('Failed to save the verified skill card:', error);
+          setSaveError('Your result is ready, but the skill card could not be saved in this browser.');
+          setScreen('verdict');
+          return;
+        }
 
         // Exit fullscreen
         try {
@@ -302,8 +320,6 @@ export default function Lab() {
 
         setScreen('verdict');
         
-        // Store verification ID for redirect
-        (window as any).__newVerificationId = newVerification.id;
       } else {
         // FLAGGED - no card saved
         setVerdict(result);
@@ -322,6 +338,10 @@ export default function Lab() {
       incrementPasteAttempt();
     }
   };
+
+  if (!currentProfile) {
+    return <Navigate replace to="/start/person" />;
+  }
 
   // Render mobile block screen
   if (screen === 'mobile-block') {
@@ -683,6 +703,12 @@ export default function Lab() {
               {verdict.badgeSummary}
             </p>
 
+            {saveError && (
+              <p className="mb-6 text-sm text-[#F5F5F7]" role="alert">
+                {saveError}
+              </p>
+            )}
+
             {/* Transcript summary */}
             <div
               className="p-6 rounded-2xl mb-8 text-left"
@@ -698,16 +724,26 @@ export default function Lab() {
             </div>
 
             {/* Actions */}
-            {isVerified && !isFlagged && (
+            {isVerified && !isFlagged && !saveError && (
               <Button
                 onClick={() => {
-                  const verificationId = (window as any).__newVerificationId;
-                  navigate(`/u/tunde-ade${verificationId ? `?new=${verificationId}` : ''}`);
+                  const newCardQuery = newVerificationId ? `?new=${newVerificationId}` : '';
+                  navigate(`/u/${currentProfile.slug}${newCardQuery}`);
                 }}
                 className="w-full rounded-full h-12 text-base font-medium"
                 style={{ backgroundColor: '#0F7B5F' }}
               >
                 View Your Wallet
+              </Button>
+            )}
+
+            {saveError && (
+              <Button
+                onClick={() => navigate('/verify')}
+                variant="secondary"
+                className="w-full rounded-full"
+              >
+                Return to verification
               </Button>
             )}
 

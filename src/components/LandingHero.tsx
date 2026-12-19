@@ -28,7 +28,7 @@ export function LandingHero({ employerJobId }: { employerJobId: string }) {
           work for you.
         </p>
         <div className="mt-8 flex flex-col gap-4 sm:flex-row">
-          <Link className={primaryLink} to="/u/tunde-ade">
+          <Link className={primaryLink} to="/start/person">
             Build my Vouch
             <ArrowRight aria-hidden="true" size={20} strokeWidth={1.5} />
           </Link>
@@ -36,7 +36,7 @@ export function LandingHero({ employerJobId }: { employerJobId: string }) {
             I'm hiring
           </Link>
         </div>
-        <p className="mt-4 text-14 text-muted">No login. The demo opens a sample profile with fictional data.</p>
+        <p className="mt-4 text-14 text-muted">No account needed. Build a fresh sample profile in the demo.</p>
       </div>
 
       <div className="mx-auto w-full min-w-0 max-w-[440px] space-y-6">

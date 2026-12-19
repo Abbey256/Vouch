@@ -49,7 +49,7 @@ export function LandingCta({ employerJobId }: { employerJobId: string }) {
       <h2 className="font-display text-28 font-bold tracking-[-0.02em] sm:text-40">Start building your Vouch</h2>
       <p className="mx-auto mt-4 max-w-xl text-16 text-muted">See it work. No login. Sample data only.</p>
       <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
-        <Link className={primaryLink} to="/u/tunde-ade">
+        <Link className={primaryLink} to="/start/person">
           Build my Vouch
           <ArrowRight aria-hidden="true" size={20} strokeWidth={1.5} />
         </Link>

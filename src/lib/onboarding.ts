@@ -6,6 +6,7 @@ export type OnboardingData =
       fullName: string
       initials: string
       careerGoal: string
+      slug: string
     }
   | {
       role: 'employer'
@@ -14,6 +15,28 @@ export type OnboardingData =
     }
 
 const storageKey = 'vouch.onboarding'
+
+export function createPersonSlug(
+  fullName: string,
+  reservedSlugs: readonly string[] = [],
+): string {
+  const baseSlug =
+    fullName
+      .normalize('NFKD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '') || 'vouch-candidate'
+
+  let slug = baseSlug
+  let suffix = 2
+  while (reservedSlugs.includes(slug)) {
+    slug = `${baseSlug}-${suffix}`
+    suffix += 1
+  }
+
+  return slug
+}
 
 function isOnboardingData(value: unknown): value is OnboardingData {
   if (typeof value !== 'object' || value === null) return false
@@ -24,7 +47,9 @@ function isOnboardingData(value: unknown): value is OnboardingData {
     return (
       typeof data.fullName === 'string' &&
       typeof data.initials === 'string' &&
-      typeof data.careerGoal === 'string'
+      typeof data.careerGoal === 'string' &&
+      typeof data.slug === 'string' &&
+      data.slug.length > 0
     )
   }
 
@@ -40,6 +65,19 @@ function isOnboardingData(value: unknown): value is OnboardingData {
 
 export function saveOnboardingData(data: OnboardingData) {
   window.localStorage.setItem(storageKey, JSON.stringify(data))
+}
+
+export function resetVouchDemoStorage() {
+  const keysToRemove: string[] = []
+
+  for (let index = 0; index < window.localStorage.length; index += 1) {
+    const key = window.localStorage.key(index)
+    if (key?.startsWith('vouch.')) keysToRemove.push(key)
+  }
+
+  for (const key of keysToRemove) {
+    window.localStorage.removeItem(key)
+  }
 }
 
 export function readOnboardingData(): OnboardingData | null {

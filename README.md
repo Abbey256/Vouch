@@ -30,8 +30,8 @@ Jobseekers get one shareable wallet link. Employers see only verified candidates
 
 Try the full experience at **[your-demo-url]** (works on mobile and desktop):
 
-1. **Open the sample wallet** at `/u/tunde-ade` — see projects, endorsements, and 1 verified JavaScript skill
-2. **Browse jobs** at `/jobs` — the "Operations Assistant" job shows: *"You have 1 of 2 verified skills. Verify Business Operations (Excel) now →"*
+1. **Build your Vouch** at `/start/person` — complete simulated sign-in and name setup to open a fresh wallet at `/u/<your-name-slug>`
+2. **Browse jobs** at `/jobs` — the Operations Assistant role starts with 0 of 2 verified skills for a new profile
 3. **Start verification** at `/verify` — choose "Business Operations (Excel)" (3-min task + 70s questions)
 4. **Pre-flight checks** — fullscreen required, single screen detected, browser compatibility check
 5. **Complete the task** — fix a broken Excel formula in 3 minutes (countdown + telemetry tracking)

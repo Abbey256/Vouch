@@ -1,9 +1,8 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Check, AlertCircle, Briefcase, MapPin } from 'lucide-react';
-import { getJobs, checkJobMatch, saveApplication } from '@/lib/api';
-import { profiles } from '@/lib/seed';
+import { getCurrentPersonProfile, getJobs, checkJobMatch, saveApplication } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { VouchSpinner } from '@/components/VouchSpinner';
 import { Badge } from '@/components/ui/badge';
@@ -23,13 +22,16 @@ export default function Jobs() {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [jobMatches, setJobMatches] = useState<Map<string, JobMatchData>>(new Map());
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [applying, setApplying] = useState<string | null>(null);
   const [appliedJobs, setAppliedJobs] = useState<Set<string>>(new Set());
-
-  // Demo: use tunde-ade's profile
-  const demoProfile = profiles[0]; // tunde-ade
+  const currentProfile = getCurrentPersonProfile();
 
   useEffect(() => {
+    const profile = currentProfile;
+    if (!profile) return;
+    const profileId = profile.id;
+
     async function loadJobsAndMatches() {
       try {
         const jobsList = await getJobs();
@@ -38,7 +40,7 @@ export default function Jobs() {
         // Calculate match for each job
         const matches = new Map<string, JobMatchData>();
         for (const job of jobsList) {
-          const match = await checkJobMatch(demoProfile.id, job.id);
+          const match = await checkJobMatch(profileId, job.id);
           if (match) {
             matches.set(job.id, match);
           }
@@ -46,18 +48,24 @@ export default function Jobs() {
         setJobMatches(matches);
       } catch (error) {
         console.error('Failed to load jobs:', error);
+        setLoadError('Unable to load jobs or saved skill data. Reset the demo and try again.');
       } finally {
         setLoading(false);
       }
     }
 
     loadJobsAndMatches();
-  }, [demoProfile.id]);
+  }, [currentProfile?.id]);
+
+  if (!currentProfile) {
+    return <Navigate replace to="/start/person" />;
+  }
+  const activeProfile = currentProfile;
 
   async function handleApply(jobId: string) {
     setApplying(jobId);
     try {
-      await saveApplication(jobId, demoProfile.id);
+      await saveApplication(jobId, activeProfile.id);
       setAppliedJobs(prev => new Set(prev).add(jobId));
       
       // Show success feedback (simple timeout)
@@ -91,13 +99,18 @@ export default function Jobs() {
             Jobs in Kwara
           </h1>
           <p className="text-[14px] text-[#6E6E73] mt-1">
-            Viewing as {demoProfile.full_name}
+            Viewing as {activeProfile.full_name}
           </p>
         </div>
       </div>
 
       {/* Job List */}
       <div className="max-w-[1100px] mx-auto px-4 sm:px-6 py-8">
+        {loadError && (
+          <p className="mb-6 text-sm text-[#B42318]" role="alert">
+            {loadError}
+          </p>
+        )}
         <div className="space-y-4">
           {jobs.map((job, index) => {
             const match = jobMatches.get(job.id);
