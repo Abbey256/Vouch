@@ -5,6 +5,7 @@ import { Check, AlertCircle, Briefcase, MapPin } from 'lucide-react';
 import { getJobs, checkJobMatch, saveApplication } from '@/lib/api';
 import { profiles } from '@/lib/seed';
 import { Button } from '@/components/ui/button';
+import { VouchSpinner } from '@/components/VouchSpinner';
 import { Badge } from '@/components/ui/badge';
 import type { Job } from '@/lib/types';
 
@@ -206,11 +207,18 @@ export default function Jobs() {
                     <Button
                       variant="default"
                       size="lg"
-                      className="w-full"
+                      className="w-full flex items-center justify-center gap-2"
                       onClick={() => handleApply(job.id)}
                       disabled={!match.canApply || isApplying}
                     >
-                      {isApplying ? 'Applying...' : 'I want this'}
+                      {isApplying ? (
+                        <>
+                          <VouchSpinner size={20} />
+                          <span>Applying...</span>
+                        </>
+                      ) : (
+                        'I want this'
+                      )}
                     </Button>
                   )}
                 </div>

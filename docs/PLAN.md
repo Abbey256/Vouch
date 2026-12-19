@@ -11,7 +11,7 @@ Skilled people without connections get missed.
 
 ## The one demo loop (must work every time)
 1. Open sample wallet /u/tunde-ade  (projects, endorsements, 1 existing verified card)
-2. /jobs → "Operations Assistant – Ilorin SME" shows: "You have 2 of 3 verified skills. Verify Excel now →"
+2. /jobs → "Operations Assistant – Ilorin SME" shows: "You have 1 of 2 verified skills. Verify Business Operations (Excel) now →"
 3. /lab → pre-flight (fullscreen, single screen, tab check) → 3-min practical task
 4. Submit → AI asks 2 questions about THEIR answer (35s each, paste disabled)
 5. Verdict → new Verified Skill Card animates into the wallet, with integrity log

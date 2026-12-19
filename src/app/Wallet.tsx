@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { Link2, MapPin, Briefcase, Award, ArrowLeft, Check } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { CardStack } from '@/components/CardStack';
@@ -69,13 +69,13 @@ export default function Wallet() {
           <p className="text-base text-[#6E6E73] mb-8">
             This wallet doesn't exist
           </p>
-          <a 
-            href="/"
+          <Link 
+            to="/"
             className="inline-flex items-center gap-2 text-[#0F7B5F] text-base font-medium hover:opacity-80"
           >
             <ArrowLeft className="w-4 h-4" strokeWidth={1.5} />
             Back to Home
-          </a>
+          </Link>
         </div>
       </div>
     );
@@ -96,21 +96,21 @@ export default function Wallet() {
         }}
       >
         <div className="max-w-[1100px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          <a href="/" className="flex items-center gap-2">
+          <Link to="/" className="flex items-center gap-2">
             <img 
               src="/vouch-mark.png" 
               alt="Vouch" 
               className="h-8 w-8"
             />
             <span className="text-base font-semibold text-[#1D1D1F]">Vouch</span>
-          </a>
+          </Link>
           
-          <a 
-            href="/jobs"
+          <Link 
+            to="/jobs"
             className="text-sm font-medium text-[#0F7B5F] hover:opacity-80"
           >
             Browse Jobs
-          </a>
+          </Link>
         </div>
       </nav>
 

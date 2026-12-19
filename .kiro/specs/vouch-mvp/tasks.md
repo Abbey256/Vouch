@@ -1,26 +1,44 @@
 # Tasks — Vouch MVP
 Execute ONE task at a time. After each: `npm run build` must pass, list changed files, add a row to
 docs/AGENT_LOG.md with the "What I fixed or decided myself" column set to `ME: ?`, then STOP and wait.
+Never run multiple tasks in a row without the human saying "next".
 
-- [x] 0. Scaffold (done: 01-scaffold)
-- [x] 1. Landing page polish (R1): favicon + title in index.html, NavBar with /vouch-mark.png, product-first
-      Home.tsx per R1. Remove icon cards, table, green box.
-- [x] 2. Types + seed (R9): src/lib/types.ts, src/lib/seed.ts (tunde-ade + 2 other fictional candidates,
-      3 projects, 2 endorsements, 1 verified JS card; 3 Kwara jobs; 2 lab templates with rubric),
-      supabase/migrations/001_initial_schema.sql.
-- [x] 3. Data layer (R9): src/lib/supabase.ts + src/lib/api.ts with seed/localStorage fallback. .env.example only.
-- [x] 4. SkillCard + CardStack + IntegrityBadge + EvidenceSheet (R2) using DESIGN.md.
-- [x] 5. Wallet page /u/:slug (R2), new-card glow via ?new=<id>. Check 375px.
-- [x] 6. Jobs page /jobs with skill gap and "I want this" (R3).
-- [x] 7. Employer page /employer/:jobId (R4).
-- [x] 8. Verify page /verify (R5).
-- [x] 9. src/lib/fallback.ts deterministic responses for all 3 examiner steps (R7).
-- [x] 10. Edge Function generate-lab (R7) + client call in api.ts with fallback. Test once.
-- [ ] 11. Edge Function inspect-interrogate (R7). Test once.
-- [~] 12. Edge Function final-verdict (R7). Test once.
-- [~] 13. Lab UI /lab/:sessionId (R6): task -> 2 questions with CountdownRing (35s, paste disabled) -> verdict ->
-      save card -> redirect to wallet ?new=<id>.
-- [~] 14. useProctorGuard + lab status bar + Stage Demo Mode (R8). Manually test tab switch.
-- [~] 15. README final (R10) from docs/AGENT_LOG.md; deploy notes.
-- [~] 16. Full loop check + 375px check + incognito test on production URL.
-- [~] 17. (OPTIONAL, Saturday only if all done) useVisionGuard face presence, labelled experimental.
+## Phase 1 — done (Fri afternoon)
+- [x] 0–16 Scaffold, seed, data layer, wallet, jobs, employer, verify, fallback, 3 Edge Functions, lab,
+      proctor guard, README, code-review test.
+- [-] 17. useVisionGuard — SKIPPED (decision: too risky for demo).
+
+## Phase 2 — Fri night: foundation fixes FIRST (no new features until these pass)
+- [ ] 18. Repo cleanup: move the stray `@/components/*` folder contents into `src/components/ui/` (fix
+      components.json alias to `@/components` -> `src/components`), delete the `@` folder. Move
+      REFINEMENTS.md and TEST_RESULTS.md into docs/, delete TASK_16_SUMMARY.md. Make sure `dist/` and `.env`
+      are git-ignored. Build must pass.
+- [ ] 19. Refinements from docs/REFINEMENTS.md, honesty first:
+      (a) Stage Demo Mode NEVER changes grading. It only stops the extended-screen flag (projector).
+          Remove the forced VERIFIED from fallback.ts and final-verdict. Hidden; toggle with Ctrl+Shift+D.
+      (b) temperature 0.2 in all 3 Edge Functions. (c) Lab timer starts after the task has loaded.
+      (d) "I want this" spinner using the Vouch V mark. (e) CardStack swipe (framer-motion drag) + tap expand.
+- [ ] 20. Real AI check (human does setup, agent guides): Supabase project, run migration, set secrets
+      OPENROUTER_API_KEY + OPENROUTER_MODEL=anthropic/claude-haiku-5.5, deploy 3 functions, .env has
+      VITE_SUPABASE_URL + VITE_SUPABASE_ANON_KEY. Add a small "AI: live / offline fallback" indicator in the lab
+      footer so the demo is honest about which is running.
+
+## Phase 3 — Fri night: the real Vouch vision (R11–R16)
+- [ ] 21. Landing page rebuild (R11): content-rich, two sides, "Send me your Vouch." (see requirements).
+- [ ] 22. Onboarding /start (R12): simulated "Continue with Google/Apple", photo initials, NIN check
+      (simulated, sample NIN only), profile auto-filled -> /u/:slug. Every step labelled "Simulated in demo".
+- [ ] 23. CV to claims (R13, REAL AI): new Edge Function `extract-claims`. Paste CV text -> list of claims
+      (education, work, skills), each "Claimed" until proven; skill claims link to "Prove it" (/verify).
+- [ ] 24. Verified vs Claimed on the wallet (R14): sections Education, Work history (employer-confirmed,
+      "Currently at ..."), Skills, Certificates. Status pill on every item: Verified / Claimed / Needs review.
+- [ ] 25. Career path (R15, REAL AI): Edge Function `career-path`. "I want to be an AI engineer" -> steps,
+      showing which skills the user already has verified.
+- [ ] 26. Employer side (R16): /employer/start simulated company verification (CAC, sample only) ->
+      verified company badge; post a job form; search verified people only; "Request Vouch" button.
+- [ ] 27. Agent apply (R16, REAL AI): on a job, "Let my agent apply" drafts a short application using ONLY
+      verified items, user reviews and sends.
+
+## Phase 4 — Sat morning (freeze 10:30, submit by 12:45, closes 13:20)
+- [ ] 28. Human clicks the full loop in Chrome, bugs fixed one per prompt.
+- [ ] 29. Deploy (Vercel production URL), README update (vision, simulated items, tools incl. Kiro, Copilot,
+      Impeccable, Gemini logo, OpenRouter), push, incognito test at 11:30.

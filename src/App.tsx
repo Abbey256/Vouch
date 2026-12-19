@@ -3,6 +3,10 @@ import Employer from './app/Employer'
 import Home from './app/Home'
 import Jobs from './app/Jobs'
 import Lab from './app/Lab'
+import Privacy from './app/Privacy'
+import Start from './app/Start'
+import StartEmployer from './app/StartEmployer'
+import StartPerson from './app/StartPerson'
 import Verify from './app/Verify'
 import Wallet from './app/Wallet'
 
@@ -15,6 +19,10 @@ function App() {
       <Route path="/lab/:sessionId" element={<Lab />} />
       <Route path="/jobs" element={<Jobs />} />
       <Route path="/employer/:jobId" element={<Employer />} />
+      <Route path="/privacy" element={<Privacy />} />
+      <Route path="/start" element={<Start />} />
+      <Route path="/start/person" element={<StartPerson />} />
+      <Route path="/start/employer" element={<StartEmployer />} />
     </Routes>
   )
 }

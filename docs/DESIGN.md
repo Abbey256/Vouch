@@ -13,6 +13,17 @@ Feel: calm, premium, trustworthy. The Verified Skill Card is the hero. Everythin
 Official logo: docs/assets/vouch-logo.jpeg (stacked-card check mark, teal -> green, on near-black).
 Logo colours: Teal #0E7A8A -> Green #1DBF84, background #0B1117. The gradient is allowed IN THE LOGO ONLY.
 Use the logo in: nav bar (small), Home hero, favicon, README, slides. Headline: "Get hired on proof, not CVs." (logo image still reads "Verified Skill Wallet"; fine as product descriptor).
+Main headline is now "Send me your Vouch." (see .kiro/specs R11).
+
+## v2 refinements (18 Dec, from a reference UI kit — borrow ideas, not the template)
+1. Fonts: **Sora** (600/700) for headings and big numbers; **Inter** stays for body and UI text.
+   Load both from Google Fonts in index.html. No other fonts.
+2. Dark hero card at the top of the wallet (/u/:slug) and the landing preview: background #0B1117,
+   radius 22px, white text. Shows avatar initials, name, headline, location, "NIN verified (simulated)"
+   pill, and 3 numbers (verified items · claimed items · Vouch score). Light skill cards sit below it.
+3. Content density: every screen shows real sample information. No empty sections. Section spacing on
+   desktop is 80px max (not 120). Each card shows at least title, status pill and one detail line.
+4. Colour stays Vouch green (#0F7B5F accent, logo teal/green). Do NOT use the copper/brown of the reference.
 
 ## Tokens
 - Font: Inter (400/500/600), fallback -apple-system, "SF Pro Display", system-ui.

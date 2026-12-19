@@ -22,4 +22,4 @@ Telemetry { tabExits, blurs, fullscreenExits, pasteAttempts, extendedScreen, sta
 
 ## Demo loop
 / -> /u/tunde-ade -> /jobs (gap: Excel) -> /verify -> /lab -> verdict -> wallet (new card glows)
--> /jobs "I want this" -> /employer/1 (3 verified candidates).
+-> /jobs "I want this" -> /employer/880e8400-e29b-41d4-a716-446655440001 (3 verified candidates).

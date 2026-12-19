@@ -201,6 +201,11 @@
         "executionId": "3d2cd8bb-de0c-45d9-a74c-826877bbd69e",
         "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
         "timestamp": 1797607220834
+      },
+      {
+        "executionId": "59be1ee0-4784-4253-a8ac-25051c2ecc9e",
+        "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
+        "timestamp": 1797608548692
       }
     ],
     "12. Edge Function final-verdict (R7). Test once.": [
@@ -208,6 +213,16 @@
         "executionId": "b13f2d46-1608-4f5b-aa3f-20b0d3fa1a2f",
         "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
         "timestamp": 1797602369498
+      },
+      {
+        "executionId": "59be1ee0-4784-4253-a8ac-25051c2ecc9e",
+        "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
+        "timestamp": 1797608576603
+      },
+      {
+        "executionId": "59be1ee0-4784-4253-a8ac-25051c2ecc9e",
+        "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
+        "timestamp": 1797608823857
       }
     ],
     "13. Lab UI /lab/:sessionId (R6): task -> 2 questions with CountdownRing (35s, paste disabled) -> verdict ->": [
@@ -215,6 +230,16 @@
         "executionId": "b13f2d46-1608-4f5b-aa3f-20b0d3fa1a2f",
         "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
         "timestamp": 1797602369692
+      },
+      {
+        "executionId": "59be1ee0-4784-4253-a8ac-25051c2ecc9e",
+        "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
+        "timestamp": 1797608843144
+      },
+      {
+        "executionId": "59be1ee0-4784-4253-a8ac-25051c2ecc9e",
+        "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
+        "timestamp": 1797609051216
       }
     ],
     "14. useProctorGuard + lab status bar + Stage Demo Mode (R8). Manually test tab switch.": [
@@ -222,6 +247,16 @@
         "executionId": "b13f2d46-1608-4f5b-aa3f-20b0d3fa1a2f",
         "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
         "timestamp": 1797602369950
+      },
+      {
+        "executionId": "59be1ee0-4784-4253-a8ac-25051c2ecc9e",
+        "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
+        "timestamp": 1797609066513
+      },
+      {
+        "executionId": "59be1ee0-4784-4253-a8ac-25051c2ecc9e",
+        "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
+        "timestamp": 1797609326001
       }
     ],
     "15. README final (R10) from docs/AGENT_LOG.md; deploy notes.": [
@@ -229,6 +264,16 @@
         "executionId": "b13f2d46-1608-4f5b-aa3f-20b0d3fa1a2f",
         "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
         "timestamp": 1797602370142
+      },
+      {
+        "executionId": "59be1ee0-4784-4253-a8ac-25051c2ecc9e",
+        "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
+        "timestamp": 1797609342296
+      },
+      {
+        "executionId": "59be1ee0-4784-4253-a8ac-25051c2ecc9e",
+        "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
+        "timestamp": 1797609484482
       }
     ],
     "16. Full loop check + 375px check + incognito test on production URL.": [
@@ -236,6 +281,16 @@
         "executionId": "b13f2d46-1608-4f5b-aa3f-20b0d3fa1a2f",
         "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
         "timestamp": 1797602370385
+      },
+      {
+        "executionId": "59be1ee0-4784-4253-a8ac-25051c2ecc9e",
+        "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
+        "timestamp": 1797609501244
+      },
+      {
+        "executionId": "59be1ee0-4784-4253-a8ac-25051c2ecc9e",
+        "chatSessionId": "sess_2343e132-91b3-4e0e-9431-a052436752d6",
+        "timestamp": 1797610072528
       }
     ],
     "17. (OPTIONAL, Saturday only if all done) useVisionGuard face presence, labelled experimental.": [

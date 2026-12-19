@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, type PanInfo } from 'framer-motion';
 import { SkillCard } from './SkillCard';
 import type { SkillVerification } from '@/lib/types';
 
@@ -13,6 +13,7 @@ const CARD_PEEK_HEIGHT = 64; // How much of each card shows when stacked
 
 export function CardStack({ verifications, onCardClick, newCardId }: CardStackProps) {
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [dismissedIds, setDismissedIds] = useState<Set<string>>(new Set());
 
   const handleCardClick = (verification: SkillVerification) => {
     if (expandedId === verification.id) {
@@ -23,7 +24,17 @@ export function CardStack({ verifications, onCardClick, newCardId }: CardStackPr
     onCardClick?.(verification);
   };
 
-  if (verifications.length === 0) {
+  const handleDragEnd = (info: PanInfo, verificationId: string) => {
+    // Swipe threshold: 150px
+    if (Math.abs(info.offset.x) > 150) {
+      setDismissedIds(prev => new Set(prev).add(verificationId));
+    }
+  };
+
+  // Filter out dismissed cards
+  const visibleVerifications = verifications.filter(v => !dismissedIds.has(v.id));
+
+  if (visibleVerifications.length === 0) {
     return (
       <div className="text-center py-16 text-[#6E6E73]">
         <p className="text-base">No verified skills yet</p>
@@ -35,7 +46,7 @@ export function CardStack({ verifications, onCardClick, newCardId }: CardStackPr
   return (
     <div className="relative w-full max-w-[400px] mx-auto">
       <AnimatePresence initial={false}>
-        {verifications.map((verification, index) => {
+        {visibleVerifications.map((verification, index) => {
           const isExpanded = expandedId === verification.id;
           const isNew = newCardId === verification.id;
           const zIndex = verifications.length - index;
@@ -44,11 +55,11 @@ export function CardStack({ verifications, onCardClick, newCardId }: CardStackPr
           let yOffset = 0;
           if (!isExpanded) {
             // Count how many cards are above this one
-            const cardsAbove = verifications.slice(0, index).length;
+            const cardsAbove = visibleVerifications.slice(0, index).length;
             yOffset = cardsAbove * CARD_PEEK_HEIGHT;
           } else {
             // When expanded, center it and push others down
-            const cardsAbove = verifications.slice(0, index).length;
+            const cardsAbove = visibleVerifications.slice(0, index).length;
             yOffset = cardsAbove * CARD_PEEK_HEIGHT;
           }
 
@@ -56,6 +67,10 @@ export function CardStack({ verifications, onCardClick, newCardId }: CardStackPr
             <motion.div
               key={verification.id}
               layout
+              drag="x"
+              dragConstraints={{ left: 0, right: 0 }}
+              dragElastic={0.2}
+              onDragEnd={(_, info) => handleDragEnd(info, verification.id)}
               initial={isNew ? {
                 y: 100,
                 opacity: 0,
@@ -64,6 +79,7 @@ export function CardStack({ verifications, onCardClick, newCardId }: CardStackPr
               } : false}
               animate={{
                 y: yOffset,
+                x: 0,
                 opacity: 1,
                 scale: isExpanded ? 1.02 : 1,
                 zIndex,
@@ -71,7 +87,7 @@ export function CardStack({ verifications, onCardClick, newCardId }: CardStackPr
                   ? '0 0 40px rgba(15, 123, 95, 0.3)' 
                   : '0 1px 2px rgba(0,0,0,0.04)'
               }}
-              exit={{ opacity: 0, scale: 0.9 }}
+              exit={{ opacity: 0, x: -300, scale: 0.8 }}
               transition={{
                 type: 'spring',
                 stiffness: 300,
@@ -97,8 +113,8 @@ export function CardStack({ verifications, onCardClick, newCardId }: CardStackPr
       {/* Spacer for stacked cards */}
       <div 
         style={{ 
-          height: verifications.length > 1 
-            ? `${(verifications.length - 1) * CARD_PEEK_HEIGHT}px` 
+          height: visibleVerifications.length > 1 
+            ? `${(visibleVerifications.length - 1) * CARD_PEEK_HEIGHT}px` 
             : 0 
         }} 
       />

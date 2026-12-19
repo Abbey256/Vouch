@@ -6,6 +6,7 @@ import { getJobById, getApplications } from '@/lib/api';
 import { IntegrityBadge } from '@/components/IntegrityBadge';
 import { Badge } from '@/components/ui/badge';
 import type { Job, Application, SkillVerification } from '@/lib/types';
+import { readOnboardingData, type OnboardingData } from '@/lib/onboarding';
 
 interface CandidateWithMatch {
   application: Application;
@@ -20,6 +21,11 @@ export default function Employer() {
   const [job, setJob] = useState<Job | null>(null);
   const [candidates, setCandidates] = useState<CandidateWithMatch[]>([]);
   const [loading, setLoading] = useState(true);
+  const [onboardingData, setOnboardingData] = useState<OnboardingData | null>(null);
+
+  useEffect(() => {
+    setOnboardingData(readOnboardingData());
+  }, []);
 
   useEffect(() => {
     async function loadJobAndCandidates() {
@@ -144,10 +150,20 @@ export default function Employer() {
               <h1 className="text-[28px] font-semibold text-[#1D1D1F] tracking-[-0.02em]">
                 {job.title}
               </h1>
-              <div className="flex items-center gap-2 mt-1 text-[14px] text-[#6E6E73]">
-                <span className="font-medium">{job.company_name}</span>
-                <span>·</span>
-                <span className="flex items-center gap-1">
+              <div className="mt-1 flex flex-col gap-1 text-[14px] text-[#6E6E73] sm:flex-row sm:items-center sm:gap-2">
+                <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                  <span className="break-words font-medium">
+                    {onboardingData?.role === 'employer'
+                      ? onboardingData.companyName
+                      : job.company_name}
+                  </span>
+                  {onboardingData?.role === 'employer' && (
+                    <Badge className="shrink-0 whitespace-nowrap rounded-full border-[#0F7B5F]/20 bg-[#E7F3EF] px-2 py-0.5 text-[12px] font-medium text-[#0F7B5F]">
+                      Verified company (simulated)
+                    </Badge>
+                  )}
+                </div>
+                <span className="flex shrink-0 items-center gap-1">
                   <MapPin className="w-3.5 h-3.5" strokeWidth={1.5} />
                   {job.location}
                 </span>

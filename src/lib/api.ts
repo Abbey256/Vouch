@@ -2,9 +2,9 @@
 // Uses seed data for demo (no Supabase calls yet)
 
 import { profiles, walletItems, skillVerifications, jobs, checkJobMatch as seedCheckJobMatch } from './seed';
-import type { Profile, WalletItem, SkillVerification, Job, Application, LabTemplate, InspectResult } from './types';
+import type { Profile, WalletItem, SkillVerification, Job, Application, LabTemplate, InspectResult, FinalVerdict, DefenseQA, Telemetry } from './types';
 import { supabase, isSupabaseConfigured } from './supabase';
-import { generateLabFallback, inspectInterrogateFallback } from './fallback';
+import { generateLabFallback, inspectInterrogateFallback, finalVerdictFallback } from './fallback';
 
 export async function getProfileBySlug(slug: string): Promise<Profile | null> {
   // Simulate network delay
@@ -165,4 +165,48 @@ export async function inspectAndInterrogate(
 
   // Use fallback if Supabase not configured
   return inspectInterrogateFallback(brokenArtifact, submission);
+}
+
+/**
+ * Generate final verdict based on submission, defense answers, and telemetry
+ * Calls Supabase Edge Function if configured, otherwise uses fallback
+ */
+export async function finalVerdict(
+  submission: string,
+  answers: DefenseQA[],
+  telemetry: Telemetry,
+  skillName?: string
+): Promise<FinalVerdict> {
+  // Try Edge Function if Supabase is configured
+  if (isSupabaseConfigured() && supabase) {
+    try {
+      const { data, error } = await supabase.functions.invoke('final-verdict', {
+        body: { submission, answers, telemetry, skillName },
+      });
+
+      if (error) {
+        console.warn('Edge Function error, using fallback:', error);
+        return finalVerdictFallback(submission, answers, telemetry);
+      }
+
+      if (
+        data &&
+        (data.status === 'VERIFIED' || data.status === 'NEEDS_REVIEW' || data.status === 'FLAGGED') &&
+        typeof data.confidence === 'number' &&
+        typeof data.badgeSummary === 'string' &&
+        typeof data.transcriptSummary === 'string'
+      ) {
+        return data as FinalVerdict;
+      }
+
+      console.warn('Invalid Edge Function response, using fallback');
+      return finalVerdictFallback(submission, answers, telemetry);
+    } catch (err) {
+      console.warn('Edge Function call failed, using fallback:', err);
+      return finalVerdictFallback(submission, answers, telemetry);
+    }
+  }
+
+  // Use fallback if Supabase not configured
+  return finalVerdictFallback(submission, answers, telemetry);
 }

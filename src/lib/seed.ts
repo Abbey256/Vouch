@@ -35,6 +35,24 @@ export const profiles: Profile[] = [
     bio: 'Analytical thinker with strong Excel and Python skills. Passionate about turning data into actionable insights.',
     avatar_initials: 'CO',
   },
+  {
+    id: '550e8400-e29b-41d4-a716-446655440004',
+    slug: 'bisi-adeyemi',
+    full_name: 'Bisi Adeyemi',
+    headline: 'Operations Coordinator',
+    location: 'Ilorin, Kwara',
+    bio: 'Coordinates stock, suppliers and daily reports for a small retail team. Comfortable with spreadsheets and basic web tools.',
+    avatar_initials: 'BA',
+  },
+  {
+    id: '550e8400-e29b-41d4-a716-446655440005',
+    slug: 'kemi-salawu',
+    full_name: 'Kemi Salawu',
+    headline: 'Junior Web Developer',
+    location: 'Ilorin, Kwara',
+    bio: 'Builds and fixes small websites for local shops. Enjoys tracking down bugs and explaining what went wrong.',
+    avatar_initials: 'KS',
+  },
 ];
 
 // ============================================================================
@@ -121,6 +139,44 @@ export const walletItems: WalletItem[] = [
 // ============================================================================
 // SKILL VERIFICATIONS (tunde-ade has 1 verified JavaScript Bug Fix card)
 // ============================================================================
+
+// Shared sample answers and a clean integrity log for the two extra candidates below.
+const cleanTelemetry = {
+  tabExits: 0,
+  blurs: 0,
+  fullscreenExits: 0,
+  pasteAttempts: 0,
+  extendedScreen: false,
+  stageDemoMode: false,
+};
+
+const jsSampleQA = [
+  {
+    id: 'q1',
+    question: 'Why does the loop stop at items.length - 1?',
+    answer:
+      'Array indexes start at zero, so the last item sits at length minus one. Using <= reads one position past the end and returns undefined.',
+  },
+  {
+    id: 'q2',
+    question: 'How did you confirm the fix?',
+    answer: 'I ran the cart example with two items and checked the total matched the expected sum.',
+  },
+];
+
+const excelSampleQA = [
+  {
+    id: 'q1',
+    question: 'Why did the Q1 total miss March?',
+    answer: 'The SUM range stopped one row early, so March was left out of the total.',
+  },
+  {
+    id: 'q2',
+    question: 'How would you stop this happening next month?',
+    answer:
+      'Use a range that covers every month row, or convert the data to a table so the range grows with it.',
+  },
+];
 
 export const skillVerifications: SkillVerification[] = [
   {
@@ -247,6 +303,55 @@ export const skillVerifications: SkillVerification[] = [
     status: 'VERIFIED',
     verified_at: '2024-09-08T11:20:00Z',
   },
+  // Bisi and Kemi each hold both skills the Operations Assistant job asks for
+  {
+    id: '770e8400-e29b-41d4-a716-446655440005',
+    profile_id: '550e8400-e29b-41d4-a716-446655440004',
+    skill_name: 'JavaScript Bug Fix',
+    lab_prompt: 'Fix Cart Total Calculator',
+    user_submission: 'Changed the loop condition from i <= items.length to i < items.length so it never reads past the last item.',
+    defense_qa_json: jsSampleQA,
+    telemetry_json: cleanTelemetry,
+    score: 90,
+    status: 'VERIFIED',
+    verified_at: '2026-12-14T09:10:00Z',
+  },
+  {
+    id: '770e8400-e29b-41d4-a716-446655440006',
+    profile_id: '550e8400-e29b-41d4-a716-446655440004',
+    skill_name: 'Business Operations (Excel)',
+    lab_prompt: 'Fix Revenue Forecast Formula',
+    user_submission: 'Changed =SUM(B2:B3) to =SUM(B2:B4) so the Q1 total includes March.',
+    defense_qa_json: excelSampleQA,
+    telemetry_json: cleanTelemetry,
+    score: 86,
+    status: 'VERIFIED',
+    verified_at: '2026-12-14T09:40:00Z',
+  },
+  {
+    id: '770e8400-e29b-41d4-a716-446655440007',
+    profile_id: '550e8400-e29b-41d4-a716-446655440005',
+    skill_name: 'JavaScript Bug Fix',
+    lab_prompt: 'Fix Cart Total Calculator',
+    user_submission: 'The loop used <=, which reads one item past the end. I switched it to < and re-ran the example cart.',
+    defense_qa_json: jsSampleQA,
+    telemetry_json: cleanTelemetry,
+    score: 84,
+    status: 'VERIFIED',
+    verified_at: '2026-12-15T11:00:00Z',
+  },
+  {
+    id: '770e8400-e29b-41d4-a716-446655440008',
+    profile_id: '550e8400-e29b-41d4-a716-446655440005',
+    skill_name: 'Business Operations (Excel)',
+    lab_prompt: 'Fix Revenue Forecast Formula',
+    user_submission: 'The totals row summed B2:B3 and skipped March. I extended both SUM ranges to row 4.',
+    defense_qa_json: excelSampleQA,
+    telemetry_json: cleanTelemetry,
+    score: 91,
+    status: 'VERIFIED',
+    verified_at: '2026-12-15T11:30:00Z',
+  },
 ];
 
 // ============================================================================
@@ -259,7 +364,7 @@ export const jobs: Job[] = [
     company_name: 'Ilorin SME Solutions',
     title: 'Operations Assistant',
     location: 'Ilorin, Kwara',
-    required_skills_json: ['Business Operations (Excel)', 'JavaScript Bug Fix', 'Communication'],
+    required_skills_json: ['Business Operations (Excel)', 'JavaScript Bug Fix'],
     summary: 'Join a growing SME to manage daily operations, inventory tracking, and customer data. Must be proficient in Excel and comfortable with basic web tools.',
   },
   {
@@ -267,7 +372,7 @@ export const jobs: Job[] = [
     company_name: 'TechHub Kwara',
     title: 'Junior Frontend Developer',
     location: 'Ilorin, Kwara',
-    required_skills_json: ['JavaScript Bug Fix', 'React', 'UI Design'],
+    required_skills_json: ['JavaScript Bug Fix'],
     summary: 'Build modern web applications for local businesses. Work with a small team on client projects. Strong debugging skills required.',
   },
   {
@@ -275,7 +380,7 @@ export const jobs: Job[] = [
     company_name: 'Offa Logistics Co.',
     title: 'Data & Operations Analyst',
     location: 'Offa, Kwara',
-    required_skills_json: ['Business Operations (Excel)', 'Data Analysis', 'SQL'],
+    required_skills_json: ['Business Operations (Excel)'],
     summary: 'Analyze logistics data, create reports, and optimize delivery routes. Advanced Excel skills essential. SQL knowledge a plus.',
   },
 ];

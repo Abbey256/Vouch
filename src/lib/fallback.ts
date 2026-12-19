@@ -18,7 +18,7 @@ export function generateLabFallback(skill: string): LabTemplate {
 
   if (skillLower.includes('excel') || skillLower.includes('operations')) {
     return {
-      skillName: 'Business Operations / Excel',
+      skillName: 'Business Operations (Excel)',
       taskTitle: 'Fix Revenue Forecast Formula',
       scenario:
         'You are helping a small retail business in Ilorin. The owner prepared a quarterly revenue forecast in Excel, but the totals are wrong. Find and fix the error so the Q1 Total matches the sum of January through March.',
@@ -202,7 +202,7 @@ export function finalVerdictFallback(
 
   if (telemetry.extendedScreen) {
     integrityFlags.push('extended screen detected');
-    confidencePenalty += 15;
+    if (!telemetry.stageDemoMode) confidencePenalty += 15;
   }
 
   // Assess answer quality (simple heuristic)
@@ -214,22 +214,25 @@ export function finalVerdictFallback(
   let status: VerificationStatus;
   let confidence: number;
 
-  if (telemetry.stageDemoMode) {
-    // Stage demo mode: always pass with high confidence
-    status = 'VERIFIED';
-    confidence = 95;
-  } else if (integrityFlags.length >= 3 || telemetry.tabExits >= 2) {
+  const effectiveFlags =
+    telemetry.stageDemoMode && telemetry.extendedScreen
+      ? integrityFlags.length - 1
+      : integrityFlags.length;
+  const effectiveTabExits = telemetry.tabExits;
+  const effectiveConfidencePenalty = confidencePenalty;
+
+  if (effectiveFlags >= 3 || effectiveTabExits >= 2) {
     status = 'FLAGGED';
-    confidence = Math.max(30, 85 - confidencePenalty);
-  } else if (integrityFlags.length > 0 && !hasSubstance) {
+    confidence = Math.max(30, 85 - effectiveConfidencePenalty);
+  } else if (effectiveFlags > 0 && !hasSubstance) {
     status = 'NEEDS_REVIEW';
-    confidence = Math.max(45, 70 - confidencePenalty);
+    confidence = Math.max(45, 70 - effectiveConfidencePenalty);
   } else if (!hasSubstance) {
     status = 'NEEDS_REVIEW';
     confidence = 55;
-  } else if (integrityFlags.length > 0) {
+  } else if (effectiveFlags > 0) {
     status = 'NEEDS_REVIEW';
-    confidence = Math.max(60, 80 - confidencePenalty);
+    confidence = Math.max(60, 80 - effectiveConfidencePenalty);
   } else {
     status = 'VERIFIED';
     confidence = 88;
@@ -259,19 +262,28 @@ export function finalVerdictFallback(
   if (status === 'VERIFIED') {
     transcriptSummary =
       'Candidate demonstrated solid understanding of the problem and provided clear explanations during defense questions.';
-    if (integrityFlags.length > 0) {
-      transcriptSummary += ` Minor integrity concerns noted (${integrityFlags.join(', ')}) but overall evidence supports verification.`;
+    const assessedFlags = telemetry.stageDemoMode
+      ? integrityFlags.filter(flag => flag !== 'extended screen detected')
+      : integrityFlags;
+    if (assessedFlags.length > 0) {
+      transcriptSummary += ` Minor integrity concerns noted (${assessedFlags.join(', ')}) but overall evidence supports verification.`;
     } else {
       transcriptSummary += ' No integrity concerns detected.';
     }
   } else if (status === 'FLAGGED') {
-    transcriptSummary = `Multiple integrity concerns detected: ${integrityFlags.join(', ')}. `;
+    const assessedFlags = telemetry.stageDemoMode
+      ? integrityFlags.filter(flag => flag !== 'extended screen detected')
+      : integrityFlags;
+    transcriptSummary = `Multiple integrity concerns detected: ${assessedFlags.join(', ')}. `;
     transcriptSummary +=
       'The submission shows knowledge but the testing environment was significantly compromised.';
   } else {
     // NEEDS_REVIEW
-    if (integrityFlags.length > 0) {
-      transcriptSummary = `Integrity concerns noted: ${integrityFlags.join(', ')}. `;
+    const assessedFlags = telemetry.stageDemoMode
+      ? integrityFlags.filter(flag => flag !== 'extended screen detected')
+      : integrityFlags;
+    if (assessedFlags.length > 0) {
+      transcriptSummary = `Integrity concerns noted: ${assessedFlags.join(', ')}. `;
     } else {
       transcriptSummary = 'No integrity issues detected. ';
     }
@@ -282,6 +294,10 @@ export function finalVerdictFallback(
     } else {
       transcriptSummary += 'Submission quality is borderline. Human review recommended.';
     }
+  }
+
+  if (telemetry.stageDemoMode && telemetry.extendedScreen) {
+    transcriptSummary += ' Extended-screen detection was ignored in Stage Demo Mode.';
   }
 
   return {

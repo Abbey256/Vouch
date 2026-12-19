@@ -35,6 +35,7 @@ export default {
       },
       fontFamily: {
         sans: ['Inter', '-apple-system', 'SF Pro Display', 'system-ui', 'sans-serif'],
+        display: ['Sora', 'Inter', '-apple-system', 'SF Pro Display', 'system-ui', 'sans-serif'],
       },
       fontSize: {
         '12': '12px',
