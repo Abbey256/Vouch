@@ -37,7 +37,7 @@
 
 ## 7. Implement the AI Examiner Edge Functions
 - [ ] Add `supabase/functions/generate-lab/index.ts` for validated JSON task generation.
-- [ ] Add deterministic fallback responses in `src/lib/fallback.ts`; keep the OpenRouter key in the Edge Function environment only.
+- [ ] Add deterministic fallback responses in `src/lib/fallback.ts`; keep the Groq key in Supabase Edge Function secrets only.
 - [ ] Test `generate-lab`, then add and test `supabase/functions/inspect-interrogate/index.ts`.
 - [ ] Add and test `supabase/functions/final-verdict/index.ts`; validate each function's JSON output and use its deterministic fallback on failure.
 

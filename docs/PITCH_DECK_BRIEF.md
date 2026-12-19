@@ -29,8 +29,7 @@ Tag clearly: "Live in demo" vs "Simulated (NIN, sign-in, CAC)".
 
 ## Slide 4 — How I built it with AI agents (25%!)
 Title: "I directed the agents. The evidence decides."
-Agents/tools: Cline + Qwen3 Coder (OpenRouter), Kiro, GitHub Copilot, Impeccable, Gemini (logo),
-Claude Haiku via OpenRouter (in-app AI Examiner).
+Agents/tools: Cline + Qwen3 Coder (OpenRouter), Kiro, GitHub Copilot, Impeccable, Gemini (logo), Groq (in-app AI Examiner).
 3 real examples from docs/AGENT_LOG.md (fill from the log, in my words), e.g.:
 - "Agent said 'all 16 tasks done'. I had a second agent review: it found 9 bugs, 4 broke the demo loop."
 - "Agent made Stage Demo Mode force a pass. I removed it: grading must stay honest."

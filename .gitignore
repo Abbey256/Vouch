@@ -2,6 +2,11 @@
 .env.*
 !.env.example
 
+# Supabase CLI local state and agent scratch files
+supabase/.temp/
+*.tmp
+
+
 # Logs
 logs
 *.log

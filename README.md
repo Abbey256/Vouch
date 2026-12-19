@@ -1,234 +1,281 @@
 <p align="center">
-  <img src="docs/assets/vouch-logo.jpeg" alt="Vouch — Verified Skill Wallet" width="220" />
+  <img src="docs/assets/vouch-logo-transparent.png" alt="Vouch logo" width="200" />
 </p>
 
-<h3 align="center">Get hired on proof, not CVs.</h3>
+<h1 align="center">Vouch</h1>
+<h3 align="center">Stop sending CVs. Send your Vouch.</h3>
 
 <p align="center">
-  <strong>Demo:</strong> <a href="https://vouch.vercel.app">https://vouch.vercel.app</a> (Add your Vercel URL here)
+An AI career agent and a verified record of what a person can do, owned by that person, for any trade.<br/>
+Built in two days for the <b>Kwara AI Summit 2.0 AI Hackathon</b> (Work track), Ilorin Innovation Hub, 18–19 December 2026.
 </p>
 
 <p align="center">
-  <img alt="Kwara AI Summit 2.0" src="https://img.shields.io/badge/Kwara_AI_Summit-2.0_Hackathon-0F7B5F?style=flat-square" />
-  <img alt="Track" src="https://img.shields.io/badge/Track-Work-1D1D1F?style=flat-square" />
-  <img alt="Built with AI" src="https://img.shields.io/badge/Built_With-AI_Agents-4B2E5A?style=flat-square" />
+  <a href="https://vouch-two-phi.vercel.app"><b>Live demo</b></a> ·
+  <a href="docs/AGENT_LOG.md"><b>How I built it with AI agents</b></a> ·
+  <a href="docs/Vouch_Pitch_Deck.pdf"><b>Pitch deck (PDF)</b></a>
 </p>
 
 ---
 
-## What It Does
+## Quick facts for reviewers
 
-Nigerian employers are flooded with AI-written CVs they cannot trust, so they fall back on referrals. Skilled people without connections get missed. A December 2026 Jobberman and Mastercard Foundation report found that **64% of Nigerian graduates are unemployed**, even though many have practical skills.
-
-**Vouch replaces the CV with proof.** It's a candidate-owned wallet of Verified Skill Cards. Each card is earned by completing a practical task followed by AI questions about the candidate's own answer. The verification process detects and flags suspicious behavior—tab switches, fullscreen exits, extended screens, paste attempts—so the proof is trustworthy.
-
-Jobseekers get one shareable wallet link. Employers see only verified candidates ranked by proof. Both sides skip the CV noise and find the right match faster.
-
----
-
-## The Demo Loop
-
-Try the full experience at **[your-demo-url]** (works on mobile and desktop):
-
-1. **Build your Vouch** at `/start/person` — complete simulated sign-in and name setup to open a fresh wallet at `/u/<your-name-slug>`
-2. **Browse jobs** at `/jobs` — the Operations Assistant role starts with 0 of 2 verified skills for a new profile
-3. **Start verification** at `/verify` — choose "Business Operations (Excel)" (3-min task + 70s questions)
-4. **Pre-flight checks** — fullscreen required, single screen detected, browser compatibility check
-5. **Complete the task** — fix a broken Excel formula in 3 minutes (countdown + telemetry tracking)
-6. **Answer 2 AI questions** — 35 seconds each, about YOUR specific answer (paste disabled)
-7. **Verdict** — new Verified Skill Card animates into the wallet with integrity log
-8. **Apply with proof** — one tap on *"I want this"* sends verified proof + wallet snapshot
-9. **Employer view** at `/employer/:jobId` — see 3 verified candidates ranked by proof, with integrity reports
-
-**Live wow moment:** Try switching tabs during the lab—a red flag appears and is recorded on the card.
+| Item | Value |
+|---|---|
+| Track | Work (help people learn skills, find work or earn money) |
+| Theme fit | Agentic AI: Building Skills, Creating Wealth |
+| Demo link | https://vouch-two-phi.vercel.app (opens without signing in) |
+| Builder | Abiodun Olabisi, solo, Ilorin |
+| Data | **Fictional sample data only.** No real names, NIN, phone numbers or certificates. |
+| Simulated in the demo | Google/Apple sign-in, NIN check, CAC/business check, web job sourcing, email notices, interview/hire actions. Each is labelled "Simulated in demo" in the app. |
+| Real in the demo | Onboarding flow, sample CV → claims extraction, AI skill lab with follow-up questions about the candidate's own answer, integrity detection (tab switch, window blur, fullscreen exit, paste, extended screen), wallet, skill-gap job matching, Manual/Auto-pilot apply flow, selective share link, employer shortlist. |
+| AI in the app | Supabase Edge Functions call Groq. Every AI call has a deterministic offline fallback, so the demo never breaks if the network or the key fails. |
+| Secrets | None in this repository. Keys live only in Supabase secrets (see [Security](#security-and-privacy)). |
 
 ---
 
-## Tech Stack
+## 1. The problem
 
-- **Frontend:** React 18, Vite, TypeScript (strict), Tailwind CSS, shadcn/ui, lucide-react, framer-motion
-- **Routing:** React Router v6
-- **Backend:** Supabase (Postgres database + Edge Functions in Deno)
-- **AI Examiner:** OpenRouter API (model: `anthropic/claude-haiku-5.5`) — LLM calls ONLY in Edge Functions
-- **Deployment:** Vercel (frontend), Supabase (database + Edge Functions)
-- **Design system:** Apple Wallet-inspired cards, Apple Human Interface principles, restrained glass materials
+- A December 2026 Jobberman and Mastercard Foundation report found that **64% of Nigerian graduates are unemployed**, with skills gaps in 10 of 15 sectors.
+- AI can now write a perfect CV in seconds. Lines like "works well under pressure" appear on every CV and are never tested.
+- So employers in Kwara, from a barber shop to a startup, stop trusting CVs and **hire by referral**. Skilled people without connections get missed.
+
+## 2. The solution
+
+**Vouch replaces "send me your CV" with "send me your Vouch".**
+
+A person builds their Vouch once. AI agents turn their CV into individual claims, then help them **prove** those claims. Proven items are marked **Verified**; unproven ones stay **Claimed**; uncertain ones go to **Needs review**. The person chooses exactly which items each employer can see, and the Vouch agent matches their verified skills to jobs.
+
+> ChatGPT can write your CV. It can't prove you can do the work. Vouch can.
+
+### What makes it different
+
+| Product | What it does | How Vouch differs |
+|---|---|---|
+| Jobberman | Job marketplace, CVs, employer-run tests | Vouch results are **owned by the person** and reused for every job |
+| Credly | Digital badges for courses | Vouch proves **doing the work**, not finishing a course |
+| Winumu | Proof of tech skills | Vouch covers **any trade** (barber, teacher, IT support…) and connects proof to jobs |
+| SelectPrism (Prismforce) | Enterprise AI interviews owned by the employer | Vouch is **portable** and built for small Nigerian employers |
+| Guild | Work and payment records for informal workers | Guild proves you showed up and got paid; Vouch proves you can do the job **before** you're hired |
 
 ---
 
-## How to Run Locally
+## 3. Try it (5-minute judge journey)
 
-### Prerequisites
-- Node.js 18+ and npm
-- (Optional) Supabase project + OpenRouter API key for live AI Examiner
+Open **https://vouch-two-phi.vercel.app** in Chrome or Edge on a laptop (the skill lab is laptop-only).
 
-### Steps
+**As a person**
+1. Click **Build my Vouch** → choose a simulated sign-in → enter any fictional name and a Kwara town.
+2. Pass the **simulated NIN check** (sample number, nothing is sent anywhere).
+3. Pick one of **5 sample CVs** (3 technical: Frontend developer, Data analyst, IT support; 2 non-technical: Barber, Primary school teacher). Your name is filled in automatically. You can also paste your own fictional CV text.
+4. The **claims agent** splits the CV into education, work, skill and character claims, each marked **Claimed**.
+5. On a skill claim, click **Prove it** → the **AI skill lab** opens (Business Operations (Excel) or JavaScript Bug Fix):
+   - a 3-minute practical task,
+   - then **2 timed questions about your own answer** (35 seconds each, paste disabled),
+   - integrity signals are **detected and flagged** live in the status bar.
+6. Pass → a new **Verified Skill Card** slides into your wallet with its evidence and integrity log. A failed attempt is never shown publicly.
+7. Open **Find matching jobs** → see matched vs missing verified skills → choose **Manual** (preview an application built only from verified items, then send) or **Auto-pilot (simulated)**.
+8. Use **Share my Vouch** to pick which items are visible and copy a read-only link.
 
-```bash
-# Clone the repository
-git clone https://github.com/YOUR-USERNAME/vouch.git
-cd vouch
+**As an employer**
+1. From the home page click **I'm hiring** → simulated sign-in → business name and type.
+2. Verify with **CAC number (optional)** or **phone + location check** (both simulated). Many small businesses have no CAC, so it is optional.
+3. Pick a sample job or post your own.
+4. See a **ranked list of verified candidates** (12 fictional people across trades), sorted by match then integrity.
+5. Open a candidate's shared Vouch → **Invite to interview** or **Hire** (simulated confirmation).
 
-# Install dependencies
-npm install
+**Reset:** the footer has **Reset demo**, which clears all Vouch data in your browser so the next judge starts fresh.
 
-# (Optional) Set up environment variables
-# Copy .env.example to .env and add your keys:
-# - VITE_SUPABASE_URL=your_supabase_url
-# - VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
-# (Edge Functions need OPENROUTER_API_KEY and OPENROUTER_MODEL set as Supabase secrets)
+---
 
-# Run the development server
-npm run dev
+## 4. How the AI agents inside Vouch work
 
-# Build for production
-npm run build
+| Agent (Edge Function) | Input | Output (strict JSON) | Fallback |
+|---|---|---|---|
+| `extract-claims` | CV text | List of claims with category and status `Claimed` | Rule-based parser in `src/lib/fallback.ts` |
+| `generate-lab` | Skill name | Practical task, broken artifact, marking rubric | Fixed task templates |
+| `inspect-interrogate` | Task + the candidate's answer | Initial score + 2 questions about **that specific answer** | Keyword-based questions |
+| `final-verdict` | Answer, the 2 replies, integrity telemetry | `VERIFIED` / `NEEDS_REVIEW` / `FLAGGED`, confidence, summary | Deterministic scoring with integrity penalties |
+
+Design rules:
+- **AI suggests, evidence decides.** Each card keeps the task, the answer, the replies and the integrity log so an employer can check it.
+- **Low confidence goes to Needs review, never to a pass.**
+- **Every response is validated** against a schema; anything invalid uses the fallback.
+- **Stage Demo Mode** (hidden, `Ctrl+Shift+D`) only ignores the *extended-screen* signal so a projector doesn't flag the presenter. **It never changes grading.**
+
+### Honest limits
+A browser **can** detect tab switches, window blur, fullscreen exits, paste attempts and (in Chrome/Edge) an extended second screen.
+A browser **cannot** detect a mirrored screen or reliably detect a phone. Vouch therefore **detects and flags**; it does not claim to block cheating. The real check is the follow-up questions about the candidate's own work. No webcam video is recorded or stored.
+
+---
+
+## 5. Architecture
+
+```
+Browser (React SPA on Vercel)
+  │  pages in src/app, state in localStorage for the demo
+  │
+  ├── src/lib/api.ts ──► Supabase Postgres (sample profiles, jobs, applications)
+  │                     anon/publishable key only, row-level security on
+  │
+  └── src/lib/api.ts ──► Supabase Edge Functions (Deno)
+                          extract-claims · generate-lab · inspect-interrogate · final-verdict
+                          └──► Groq API (key in Supabase secrets only)
+        if any call fails ──► src/lib/fallback.ts (deterministic, offline)
 ```
 
-**Note:** The app works offline with deterministic fallback data if no Supabase/OpenRouter keys are provided. This ensures the demo never breaks during presentations.
-
-All data in this project is **fictional sample data only**—no real names, phone numbers, emails, NINs, or certificates.
-
----
-
-## AI Agents & Tools Used
-
-This project was built at the **Kwara AI Summit 2.0 Hackathon (Work track, Dec 18–19, 2026)** using AI-first development:
-
-### AI Coding Agents
-- **Kiro** — primary agent for task orchestration, code generation, testing, and debugging
-- **GitHub Copilot** (VS Code) — code completion and in-editor suggestions
-- **Impeccable** (VS Code extension) — accessibility and design system compliance checks
-
-### AI Services
-- **OpenRouter** — LLM API provider for the AI Examiner (3 Edge Functions: generate-lab, inspect-interrogate, final-verdict)
-- **Model used:** `anthropic/claude-haiku-5.5` (default for all 3 examiner steps)
-
-### Development Method
-1. **Locked specifications:** [`AGENTS.md`](AGENTS.md), [`docs/DESIGN.md`](docs/DESIGN.md), and [`docs/PLAN.md`](docs/PLAN.md) define all requirements, design tokens, and architecture before any code
-2. **One task per prompt:** Each task from [`.kiro/specs/vouch-mvp/tasks.md`](.kiro/specs/vouch-mvp/tasks.md) was executed individually
-3. **Human review loop:** Every agent output was reviewed, tested with `npm run build`, and committed only after verification
-4. **Full audit trail:** [`docs/AGENT_LOG.md`](docs/AGENT_LOG.md) records 21 tasks—what was asked, what the agent did, what went wrong, and what I fixed myself
-
-### Key Human Decisions
-- **Honest integrity claims:** Use "detects and flags" instead of "blocks cheating"—browsers cannot reliably block phones or mirrored screens; the real check is the AI questions about the candidate's own work
-- **API keys only in Edge Functions:** Never expose OpenRouter API key in frontend code
-- **Deterministic fallback:** Every LLM call has a local fallback ([`src/lib/fallback.ts`](src/lib/fallback.ts)) so the demo survives Wi-Fi drops
-- **Impeccable integration:** Added accessibility validation after the first landing page felt generic; wanted design guidance to follow the locked Apple Wallet aesthetic
-- **Stage Demo Mode:** ignores only the extended-screen signal; answer quality and other telemetry still determine the verdict
+### Tech stack
+- **Frontend:** React 18, Vite, TypeScript (strict), Tailwind CSS 3.4, shadcn/ui-style components on Radix UI, lucide-react icons, framer-motion, React Router 6
+- **Backend:** Supabase (Postgres, row-level security, Edge Functions on Deno)
+- **AI:** Groq, called only from Edge Functions
+- **Hosting:** Vercel
 
 ---
 
-## Open-Source Libraries Used
+## 6. Project structure
 
-- **React** (MIT) — UI library
-- **Vite** (MIT) — build tool and dev server
-- **TypeScript** (Apache 2.0) — type-safe JavaScript
-- **Tailwind CSS** (MIT) — utility-first CSS framework
-- **shadcn/ui** (MIT) — React component library (Badge, Button, Card, Dialog, Tabs)
-- **Radix UI** (MIT) — accessible component primitives (via shadcn/ui)
-- **lucide-react** (ISC) — icon library (stroke 1.5, no emojis)
-- **framer-motion** (MIT) — animation library (spring physics, layout animations)
-- **React Router** (MIT) — client-side routing
-- **Supabase JS Client** (MIT) — database and Edge Functions client
-- **class-variance-authority** (Apache 2.0) — variant-based component styling
+```
+Vouch/
+├── README.md                  ← this file
+├── AGENTS.md                  ← rules every AI coding agent had to follow
+├── .env.example               ← public config template (no secrets)
+├── index.html                 ← fonts, favicon, title
+├── public/                    ← favicon, Vouch mark, partner logos (grey)
+├── src/
+│   ├── App.tsx                ← all routes
+│   ├── app/                   ← pages
+│   │   ├── Home.tsx           ← landing page
+│   │   ├── Start.tsx          ← role picker (person / employer)
+│   │   ├── StartPerson.tsx    ← person onboarding, sample CVs, claims
+│   │   ├── StartEmployer.tsx  ← employer onboarding, business check, job
+│   │   ├── Wallet.tsx         ← the person's Vouch (/u/:slug)
+│   │   ├── SharedVouch.tsx    ← read-only shared view (/v/:slug)
+│   │   ├── Verify.tsx         ← choose a skill to prove
+│   │   ├── Lab.tsx            ← AI skill lab with integrity detection
+│   │   ├── Jobs.tsx           ← skill-gap matching, Manual / Auto-pilot apply
+│   │   ├── Employer.tsx       ← ranked verified candidates, interview / hire
+│   │   └── Privacy.tsx        ← demo vs production privacy
+│   ├── components/            ← SkillCard, CardStack, CountdownRing, IntegrityStatusBar, landing sections…
+│   ├── hooks/useProctorGuard.ts ← integrity telemetry + Stage Demo Mode
+│   └── lib/
+│       ├── api.ts             ← data + AI calls, each with fallback
+│       ├── fallback.ts        ← deterministic offline AI responses
+│       ├── seed.ts            ← fictional candidates, jobs, lab templates
+│       ├── sampleCvs.ts       ← 5 fictional sample CVs
+│       ├── onboarding.ts      ← current user + Reset demo (localStorage)
+│       ├── share.ts           ← selective share links
+│       ├── privacyContent.ts  ← privacy page text
+│       ├── supabase.ts        ← client (publishable key only)
+│       └── types.ts           ← shared types
+├── supabase/
+│   ├── migrations/            ← 001 schema · 002 demo policies · 003 sample data · 004 demo jobs
+│   └── functions/             ← _shared/groq.ts + 4 Edge Functions
+├── docs/                      ← plan, design system, agent log, pitch, deck, test notes
+└── .kiro/ · .github/          ← agent steering files (Kiro spec, Copilot instructions)
+```
 
-All dependencies listed in [`package.json`](package.json).
+### Routes
+| Route | Page |
+|---|---|
+| `/` | Landing page |
+| `/start`, `/start/person`, `/start/employer` | Onboarding |
+| `/u/:slug` | Your Vouch (wallet) |
+| `/v/:slug` | Shared, read-only Vouch |
+| `/verify`, `/lab/:sessionId` | Skill lab |
+| `/jobs` | Matching jobs and applying |
+| `/employer/start`, `/employer/:jobId` | Employer setup and candidates |
+| `/privacy` | Privacy (demo vs production) |
 
 ---
 
-## Deployment
+## 7. Run it locally
 
-### Frontend (Vercel)
-1. Connect your GitHub repo to Vercel
-2. Set environment variables in Vercel dashboard:
-   - `VITE_SUPABASE_URL` (optional, falls back to seed data)
-   - `VITE_SUPABASE_ANON_KEY` (optional)
-3. Deploy — Vercel auto-builds from `main` branch
-4. **HTTPS required** for fullscreen/screen detection APIs
+**Requirements:** Node.js 20+ and npm.
 
-### Backend (Supabase)
-1. Create a Supabase project
-2. Run the migration: `supabase/migrations/001_initial_schema.sql`
-3. Deploy Edge Functions:
+```bash
+git clone https://github.com/Abbey256/Vouch.git
+cd Vouch
+npm install
+cp .env.example .env        # optional: add your own Supabase URL and publishable key
+npm run dev                 # http://localhost:5173
+npm run build               # type-check + production build
+```
+
+Without a `.env`, the app still runs fully on sample data and the offline AI fallback.
+
+### Optional: your own backend
+1. Create a Supabase project and run the SQL files in `supabase/migrations/` in order (001 → 004).
+2. Set the AI secrets (never in code):
    ```bash
-   supabase functions deploy generate-lab
-   supabase functions deploy inspect-interrogate
-   supabase functions deploy final-verdict
+   npx supabase secrets set GROQ_API_KEY=<your key> GROQ_MODEL=openai/gpt-oss-20b
    ```
-4. Set secrets for Edge Functions:
+3. Deploy the functions:
    ```bash
-   supabase secrets set OPENROUTER_API_KEY=your_key_here
-   supabase secrets set OPENROUTER_MODEL=anthropic/claude-haiku-5.5
+   npx supabase functions deploy extract-claims --no-verify-jwt
+   npx supabase functions deploy generate-lab --no-verify-jwt
+   npx supabase functions deploy inspect-interrogate --no-verify-jwt
+   npx supabase functions deploy final-verdict --no-verify-jwt
    ```
-
-### Environment Variables Needed
-- **Frontend (Vercel):**
-  - `VITE_SUPABASE_URL` — your Supabase project URL
-  - `VITE_SUPABASE_ANON_KEY` — your Supabase anon public key
-- **Backend (Supabase secrets):**
-  - `OPENROUTER_API_KEY` — OpenRouter API key (get from [openrouter.ai](https://openrouter.ai))
-  - `OPENROUTER_MODEL` — LLM model ID (default: `anthropic/claude-haiku-5.5`)
+4. Put `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in `.env` (and in Vercel's environment settings for deployment).
 
 ---
 
-## Hackathon Context
+## 8. How I built it with AI agents
 
-**Event:** Kwara AI Summit 2.0 Hackathon (Work track)  
-**Location:** Ilorin Innovation Hub, Kwara State, Nigeria  
-**Dates:** December 18–19, 2026  
-**Deadline:** Saturday, December 19, 2026 at 13:20 (submissions close; submit by 12:45)  
-**Judging criteria:** Impact 25% · Building with AI agents 25% · Innovation 20% · Feasibility 15% · Presentation 15%
+| Tool | What I used it for |
+|---|---|
+| **GitHub Copilot** (VS Code agent mode) | Scaffold, early pages, most of Saturday's steps |
+| **Kiro** | Spec-driven tasks from `.kiro/specs/vouch-mvp/` |
+| **Cline + Qwen3 Coder** (OpenRouter, organiser credits) | A full second-agent code review, then fixes |
+| **Impeccable** design skill | Design audit and polish, told to follow `docs/DESIGN.md` |
+| **Google Gemini** | The Vouch logo |
+| **Groq** | The AI inside the app |
+| **AWS Quick** | Planning, briefs, competitor research, pitch deck |
 
-**Requirements met:**
-- ✅ Public GitHub repository
-- ✅ Public demo link (Vercel production URL)
-- ✅ README with: what it does, how to run, AI agents used, open-source used
-- ✅ [`docs/AGENT_LOG.md`](docs/AGENT_LOG.md) audit trail (21 tasks logged)
-- ✅ All sample data only (no real PII)
+**Method:** plan first, one task per prompt, review every diff, test, commit. Every agent had to read `AGENTS.md`, `docs/PLAN.md` and `docs/DESIGN.md` first, which lock the stack, the design and the honesty rules.
 
----
+**The full record is in [`docs/AGENT_LOG.md`](docs/AGENT_LOG.md):** 32 rows, each with what I asked, what the agent did or got wrong, how it was tested, and what I decided myself.
 
-## Honest Limits
-
-**What browser-based verification CAN detect:**
-- Tab switches (via `visibilitychange` event)
-- Fullscreen exits (via `fullscreenchange` event)
-- Extended/multi-monitor setups (via `window.screen.isExtended` in Chrome/Edge)
-- Paste attempts (via `onPaste` preventDefault)
-
-**What it CANNOT reliably detect or block:**
-- Mirrored screens (browser cannot see OS-level screen sharing)
-- Phones filming the screen
-- Advanced circumvention techniques
-
-**The real integrity layer:** The AI Examiner asks follow-up questions about the candidate's specific answer. If someone used an external tool or copied a solution, they cannot explain their own reasoning under time pressure. This is the core verification, not just the telemetry.
+**Examples of what I caught and corrected:**
+- An agent reported "16 of 17 tasks complete". I didn't trust it and had a second agent review the code: it found **9 bugs, 4 of which broke the demo loop**.
+- An agent made Stage Demo Mode **force a pass**. I removed it; grading must stay honest.
+- Supabase suggested a database connection snippet for the browser. **Refused**: it would expose full database access.
+- An early `.env.example` put the AI key in a `VITE_` variable, which ships to the browser. **Moved** to server-side secrets.
+- Skill names didn't match, so earned cards never closed the skill gap; one job required a skill nobody could verify. **Fixed both.**
+- The log itself cited test files that were never committed. **Corrected the record** (row 32) instead of hiding it.
 
 ---
 
-## Future Plans (After the Summit)
+## 9. Security and privacy
 
-1. **Vouch Agent** — autonomous agent that finds matching jobs and applies with verified proof
-2. **Identity verification** — integrate with NIN (National Identity Number) and school record APIs
-3. **Platform integration** — provide verification-as-a-service for Jobberman and other job platforms
-4. **Kwara pilot** — partner with Kwara SMEs and Ilorin Innovation Hub to test with real employers and jobseekers
-5. **Additional skills** — expand beyond Business Operations (Excel) and JavaScript Bug Fix to include data analysis, digital marketing, customer service, etc.
-6. **Webcam proctoring (optional)** — face/phone detection using MediaPipe Vision (only if core demo proves valuable)
-
----
-
-## License
-
-MIT License — see [LICENSE](LICENSE) for details.
+- **No secrets in the repo.** `.env`, `.env.*`, `supabase/.temp/` and scratch files are git-ignored. Only `.env.example` (placeholders) is committed.
+- The browser only uses the Supabase **publishable** key. Row-level security is on; the demo policy allows reads and inserts of sample rows only.
+- AI keys are **Supabase Edge Function secrets** and are never sent to the browser.
+- **Sample data only.** The demo stores what you type in your own browser (localStorage); **Reset demo** clears it.
+- No webcam video or audio is recorded.
+- Production plans (see `/privacy`): licensed NIN provider with explicit consent, per-item sharing controls, one-time codes for sensitive items, export and delete, and design aligned with the **Nigeria Data Protection Act 2023**. Under-18 use ("Vouch Junior") only with parental consent. This is a prototype; the privacy page is not a final legal policy.
 
 ---
 
-<p align="center">
-  Built by <strong>Abiodun Olabisi</strong><br/>
-  Kwara AI Summit 2.0 Hackathon · Ilorin Innovation Hub · December 2026
-</p>
+## 10. Roadmap after the summit
 
-<p align="center">
-  <a href="https://github.com/YOUR-USERNAME/vouch">GitHub</a> · 
-  <a href="https://vouch.vercel.app">Live Demo</a> · 
-  <a href="docs/AGENT_LOG.md">Agent Log</a>
-</p>
+| When | What |
+|---|---|
+| Now (MVP) | Everything in [Try it](#3-try-it-5-minute-judge-journey) |
+| Q1 2027 | Real sign-in, pilot with Ilorin Innovation Hub trainees and Kwara SMEs |
+| Q2 2027 | NIN via a licensed provider, certificate and CAC checks through official portals |
+| Later | Employer-confirmed work-history network, more trades in the lab, WhatsApp and local languages, Vouch Junior, API for job platforms |
+
+**Business model:** free for people; employers pay per verified shortlist or hire.
+
+---
+
+## 11. Open-source used
+
+React, React DOM, React Router, Vite, TypeScript, Tailwind CSS, PostCSS, Autoprefixer, Radix UI (Dialog, Slot, Tabs), shadcn/ui patterns, class-variance-authority, clsx, tailwind-merge, lucide-react, framer-motion, Supabase JS, tsx. All are used under their own open-source licences (mostly MIT). Fonts: Inter and Sora via Google Fonts.
+
+Partner logos in `public/partners/` are shown only to say where Vouch was built ("Built at"). They do not imply a partnership.
+
+---
+
+<p align="center">Built by <b>Abiodun Olabisi</b> at the Kwara AI Summit 2.0 AI Hackathon · Ilorin Innovation Hub · December 2026</p>

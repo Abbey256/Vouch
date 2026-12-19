@@ -4,7 +4,7 @@ nav/sheets/lab bar/action bar, lucide icons, framer-motion springs, no emojis, n
 Logo: /vouch-mark.png (nav), /favicon-32.png, /apple-touch-icon.png, docs/assets/vouch-logo-transparent.png.
 
 ## Architecture
-React (Vite, TS) on Vercel -> src/lib/api.ts -> Supabase (Postgres + Edge Functions) -> OpenRouter.
+React (Vite, TS) on Vercel -> src/lib/api.ts -> Supabase (Postgres + Edge Functions) -> Groq API.
 api.ts tries Supabase; on error returns data from src/lib/seed.ts / src/lib/fallback.ts so the demo never breaks.
 In-memory/localStorage store for new cards and applications when offline.
 

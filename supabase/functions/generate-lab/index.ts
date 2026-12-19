@@ -1,11 +1,9 @@
 // Supabase Edge Function: generate-lab
 // Generates a practical lab task template for skill verification
-// Uses OpenRouter API for LLM calls
+// Uses Groq through a server-side API key
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
-
-const OPENROUTER_API_KEY = Deno.env.get('OPENROUTER_API_KEY');
-const OPENROUTER_MODEL = Deno.env.get('OPENROUTER_MODEL') || 'anthropic/claude-haiku-5.5';
+import { generateGroqJson, isGroqConfigured, isRecord } from '../_shared/groq.ts';
 
 interface LabTemplate {
   skillName: string;
@@ -45,11 +43,11 @@ serve(async (req) => {
       );
     }
 
-    if (!OPENROUTER_API_KEY) {
+    if (!isGroqConfigured()) {
       return new Response(
-        JSON.stringify({ error: 'OpenRouter API key not configured' }),
+        JSON.stringify({ error: 'Groq API key is not configured' }),
         {
-          status: 500,
+          status: 503,
           headers: {
             'Content-Type': 'application/json',
             'Access-Control-Allow-Origin': '*',
@@ -84,87 +82,33 @@ Return JSON with this exact structure:
   "timeLimit": 180
 }`;
 
-    // Call OpenRouter
-    const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: OPENROUTER_MODEL,
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: userPrompt },
-        ],
-        temperature: 0.2,
-        max_tokens: 1500,
-      }),
-    });
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error('OpenRouter API error:', errorText);
-      return new Response(
-        JSON.stringify({ error: 'LLM API request failed' }),
-        {
-          status: 500,
-          headers: {
-            'Content-Type': 'application/json',
-            'Access-Control-Allow-Origin': '*',
-          },
-        }
-      );
-    }
-
-    const data = await response.json();
-    const content = data.choices?.[0]?.message?.content;
-
-    if (!content) {
-      return new Response(
-        JSON.stringify({ error: 'No content in LLM response' }),
-        {
-          status: 500,
-          headers: {
-            'Content-Type': 'application/json',
-            'Access-Control-Allow-Origin': '*',
-          },
-        }
-      );
-    }
-
-    // Parse and validate JSON
-    let labTemplate: LabTemplate;
+    let response: unknown;
     try {
-      // Extract JSON if wrapped in markdown code blocks
-      let jsonContent = content.trim();
-      if (jsonContent.startsWith('```')) {
-        const match = jsonContent.match(/```(?:json)?\s*\n?([\s\S]*?)\n?```/);
-        if (match) {
-          jsonContent = match[1];
-        }
-      }
-      
-      labTemplate = JSON.parse(jsonContent);
-
-      // Validate required fields
-      if (
-        !labTemplate.skillName ||
-        !labTemplate.taskTitle ||
-        !labTemplate.scenario ||
-        !labTemplate.brokenArtifact ||
-        !Array.isArray(labTemplate.rubric) ||
-        !labTemplate.expectedConcept ||
-        typeof labTemplate.timeLimit !== 'number'
-      ) {
-        throw new Error('Missing required fields in LLM response');
-      }
-    } catch (parseError) {
-      console.error('JSON parse error:', parseError, 'Content:', content);
+      response = await generateGroqJson({
+        systemPrompt,
+        userPrompt,
+        responseSchema: {
+          type: 'object',
+          required: ['skillName', 'taskTitle', 'scenario', 'brokenArtifact', 'rubric', 'expectedConcept', 'timeLimit'],
+          properties: {
+            skillName: { type: 'string' },
+            taskTitle: { type: 'string' },
+            scenario: { type: 'string' },
+            brokenArtifact: { type: 'string' },
+            rubric: { type: 'array', items: { type: 'string' } },
+            expectedConcept: { type: 'string' },
+            timeLimit: { type: 'integer' },
+          },
+        },
+        temperature: 0.2,
+        maxOutputTokens: 1500,
+      });
+    } catch (error) {
+      console.error('Groq lab generation failed:', error instanceof Error ? error.message : 'Unknown error');
       return new Response(
-        JSON.stringify({ error: 'Invalid JSON response from LLM' }),
+        JSON.stringify({ error: 'Groq lab generation failed' }),
         {
-          status: 500,
+          status: 502,
           headers: {
             'Content-Type': 'application/json',
             'Access-Control-Allow-Origin': '*',
@@ -172,6 +116,40 @@ Return JSON with this exact structure:
         }
       );
     }
+
+    if (
+      !isRecord(response) ||
+      typeof response.skillName !== 'string' ||
+      typeof response.taskTitle !== 'string' ||
+      typeof response.scenario !== 'string' ||
+      typeof response.brokenArtifact !== 'string' ||
+      !Array.isArray(response.rubric) ||
+      response.rubric.length !== 4 ||
+      !response.rubric.every((item) => typeof item === 'string' && item.trim().length > 0) ||
+      typeof response.expectedConcept !== 'string' ||
+      response.timeLimit !== 180
+    ) {
+      return new Response(
+        JSON.stringify({ error: 'Groq returned a lab task with an invalid shape' }),
+        {
+          status: 502,
+          headers: {
+            'Content-Type': 'application/json',
+            'Access-Control-Allow-Origin': '*',
+          },
+        },
+      );
+    }
+
+    const labTemplate: LabTemplate = {
+      skillName: response.skillName,
+      taskTitle: response.taskTitle,
+      scenario: response.scenario,
+      brokenArtifact: response.brokenArtifact,
+      rubric: response.rubric,
+      expectedConcept: response.expectedConcept,
+      timeLimit: response.timeLimit,
+    };
 
     return new Response(JSON.stringify(labTemplate), {
       status: 200,

@@ -12,9 +12,9 @@ about the candidate's OWN answer, used to apply in one tap with proof.
 - React 18 + Vite + TypeScript (strict) + Tailwind CSS + shadcn/ui + lucide-react + framer-motion
 - React Router v6
 - Supabase: Postgres + Edge Functions (Deno). LLM calls ONLY in Edge Functions.
-- LLM provider: OpenRouter (OpenAI-compatible). POST https://openrouter.ai/api/v1/chat/completions
-  with header Authorization: Bearer ${OPENROUTER_API_KEY}. Model id stored in env OPENROUTER_MODEL
-  (one model for all 3 calls). Request JSON output; ALWAYS validate the JSON and fall back on failure.
+- LLM provider: Groq API. Call https://api.groq.com/openai/v1/chat/completions
+  from Supabase Edge Functions with Authorization: Bearer ${GROQ_API_KEY}. Keep the key in Supabase secrets;
+  GROQ_MODEL defaults to openai/gpt-oss-20b. Request schema-constrained JSON; ALWAYS validate it and fall back on failure.
 - Deploy: Vercel (HTTPS required for fullscreen/screen/webcam APIs)
 - Webcam (optional, last): @mediapipe/tasks-vision
 
@@ -27,7 +27,7 @@ src/
   lib/            supabase.ts, api.ts, types.ts, seed.ts, fallback.ts
 supabase/
   migrations/     SQL schema
-  functions/      generate-lab/, inspect-interrogate/, final-verdict/
+  functions/      _shared/groq.ts, generate-lab/, inspect-interrogate/, final-verdict/, extract-claims/
 ```
 
 ## Data model (5 tables)

@@ -1,11 +1,9 @@
 // Supabase Edge Function: final-verdict
 // Analyzes submission, defense answers, and telemetry to produce final verification status
-// Uses OpenRouter API for LLM calls
+// Uses Groq through a server-side API key
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
-
-const OPENROUTER_API_KEY = Deno.env.get('OPENROUTER_API_KEY');
-const OPENROUTER_MODEL = Deno.env.get('OPENROUTER_MODEL') || 'anthropic/claude-haiku-5.5';
+import { generateGroqJson, isGroqConfigured, isRecord } from '../_shared/groq.ts';
 
 type VerificationStatus = 'VERIFIED' | 'FLAGGED' | 'NEEDS_REVIEW';
 
@@ -32,6 +30,21 @@ interface FinalVerdict {
   confidence: number;
   badgeSummary: string;
   transcriptSummary: string;
+}
+
+function isFinalVerdict(value: unknown): value is FinalVerdict {
+  return (
+    isRecord(value) &&
+    (value.status === 'VERIFIED' || value.status === 'NEEDS_REVIEW' || value.status === 'FLAGGED') &&
+    typeof value.confidence === 'number' &&
+    Number.isFinite(value.confidence) &&
+    value.confidence >= 0 &&
+    value.confidence <= 100 &&
+    typeof value.badgeSummary === 'string' &&
+    value.badgeSummary.trim().length > 0 &&
+    typeof value.transcriptSummary === 'string' &&
+    value.transcriptSummary.trim().length > 0
+  );
 }
 
 serve(async (req) => {
@@ -88,11 +101,11 @@ serve(async (req) => {
       );
     }
 
-    if (!OPENROUTER_API_KEY) {
+    if (!isGroqConfigured()) {
       return new Response(
-        JSON.stringify({ error: 'OpenRouter API key not configured' }),
+        JSON.stringify({ error: 'Groq API key is not configured' }),
         {
-          status: 500,
+          status: 503,
           headers: {
             'Content-Type': 'application/json',
             'Access-Control-Allow-Origin': '*',
@@ -176,89 +189,30 @@ IMPORTANT:
 - badgeSummary must be concise and follow the format shown (tab exits · screen · answers)
 - Stage Demo Mode does not determine the verdict or confidence`;
 
-    // Call OpenRouter
-    const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: OPENROUTER_MODEL,
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: userPrompt },
-        ],
-        temperature: 0.2,
-        max_tokens: 500,
-      }),
-    });
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error('OpenRouter API error:', errorText);
-      return new Response(
-        JSON.stringify({ error: 'LLM API request failed' }),
-        {
-          status: 500,
-          headers: {
-            'Content-Type': 'application/json',
-            'Access-Control-Allow-Origin': '*',
-          },
-        }
-      );
-    }
-
-    const data = await response.json();
-    const content = data.choices?.[0]?.message?.content;
-
-    if (!content) {
-      return new Response(
-        JSON.stringify({ error: 'No content in LLM response' }),
-        {
-          status: 500,
-          headers: {
-            'Content-Type': 'application/json',
-            'Access-Control-Allow-Origin': '*',
-          },
-        }
-      );
-    }
-
-    // Parse and validate JSON
-    let result: FinalVerdict;
+    let response: unknown;
     try {
-      // Extract JSON if wrapped in markdown code blocks
-      let jsonContent = content.trim();
-      if (jsonContent.startsWith('```')) {
-        const match = jsonContent.match(/```(?:json)?\s*\n?([\s\S]*?)\n?```/);
-        if (match) {
-          jsonContent = match[1];
-        }
-      }
-      
-      result = JSON.parse(jsonContent);
-
-      // Validate required fields
-      const validStatuses: VerificationStatus[] = ['VERIFIED', 'NEEDS_REVIEW', 'FLAGGED'];
-      if (
-        !validStatuses.includes(result.status) ||
-        typeof result.confidence !== 'number' ||
-        result.confidence < 0 ||
-        result.confidence > 100 ||
-        !result.badgeSummary ||
-        typeof result.badgeSummary !== 'string' ||
-        !result.transcriptSummary ||
-        typeof result.transcriptSummary !== 'string'
-      ) {
-        throw new Error('Invalid structure: must have valid status, confidence (0-100), badgeSummary, and transcriptSummary');
-      }
-    } catch (parseError) {
-      console.error('JSON parse/validation error:', parseError, 'Content:', content);
+      response = await generateGroqJson({
+        systemPrompt,
+        userPrompt,
+        responseSchema: {
+          type: 'object',
+          required: ['status', 'confidence', 'badgeSummary', 'transcriptSummary'],
+          properties: {
+            status: { type: 'string', enum: ['VERIFIED', 'NEEDS_REVIEW', 'FLAGGED'] },
+            confidence: { type: 'number' },
+            badgeSummary: { type: 'string' },
+            transcriptSummary: { type: 'string' },
+          },
+        },
+        temperature: 0.2,
+        maxOutputTokens: 500,
+      });
+    } catch (error) {
+      console.error('Groq verdict request failed:', error instanceof Error ? error.message : 'Unknown error');
       return new Response(
-        JSON.stringify({ error: 'Invalid JSON response from LLM' }),
+        JSON.stringify({ error: 'Groq verdict request failed' }),
         {
-          status: 500,
+          status: 502,
           headers: {
             'Content-Type': 'application/json',
             'Access-Control-Allow-Origin': '*',
@@ -267,7 +221,20 @@ IMPORTANT:
       );
     }
 
-    return new Response(JSON.stringify(result), {
+    if (!isFinalVerdict(response)) {
+      return new Response(
+        JSON.stringify({ error: 'Groq returned a verdict with an invalid shape' }),
+        {
+          status: 502,
+          headers: {
+            'Content-Type': 'application/json',
+            'Access-Control-Allow-Origin': '*',
+          },
+        },
+      );
+    }
+
+    return new Response(JSON.stringify(response), {
       status: 200,
       headers: {
         'Content-Type': 'application/json',

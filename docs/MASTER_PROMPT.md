@@ -34,7 +34,7 @@ candidates (rich seed list, many trades) -> view a Vouch -> Interview / Hire.
    - Non-tech: Barber, Primary school teacher
    Each shows a preview card; "Use this CV" puts the JUDGE'S REGISTERED NAME into the CV (not a fixed name).
    Also allow "Paste my own CV text".
-5) Claims: call Edge Function `extract-claims` (OpenRouter, strict JSON, fallback in fallback.ts) -> list of claims
+5) Claims: call Edge Function `extract-claims` (Groq, strict JSON, fallback in fallback.ts) -> list of claims
    (education, work, skills, character e.g. "works under pressure"), each status "Claimed". Skill claims that
    match a lab show "Prove it" -> /verify?skill=...  Others show "Verification coming (roadmap)".
 6) Career goal (optional select) -> finish -> their wallet.

@@ -1,11 +1,9 @@
 // Supabase Edge Function: inspect-interrogate
 // Analyzes submission and generates two defense questions
-// Uses OpenRouter API for LLM calls
+// Uses Groq through a server-side API key
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
-
-const OPENROUTER_API_KEY = Deno.env.get('OPENROUTER_API_KEY');
-const OPENROUTER_MODEL = Deno.env.get('OPENROUTER_MODEL') || 'anthropic/claude-haiku-5.5';
+import { generateGroqJson, isGroqConfigured, isRecord } from '../_shared/groq.ts';
 
 interface InspectQuestion {
   id: string;
@@ -17,6 +15,33 @@ interface InspectResult {
   initialScore: number;
   feedback: string;
   questions: InspectQuestion[];
+}
+
+function isInspectQuestion(value: unknown): value is InspectQuestion {
+  return (
+    isRecord(value) &&
+    typeof value.id === 'string' &&
+    value.id.trim().length > 0 &&
+    typeof value.question === 'string' &&
+    value.question.trim().length > 0 &&
+    typeof value.mustMention === 'string' &&
+    value.mustMention.trim().length > 0
+  );
+}
+
+function isInspectResult(value: unknown): value is InspectResult {
+  return (
+    isRecord(value) &&
+    typeof value.initialScore === 'number' &&
+    Number.isFinite(value.initialScore) &&
+    value.initialScore >= 0 &&
+    value.initialScore <= 100 &&
+    typeof value.feedback === 'string' &&
+    value.feedback.trim().length > 0 &&
+    Array.isArray(value.questions) &&
+    value.questions.length === 2 &&
+    value.questions.every(isInspectQuestion)
+  );
 }
 
 serve(async (req) => {
@@ -60,11 +85,11 @@ serve(async (req) => {
       );
     }
 
-    if (!OPENROUTER_API_KEY) {
+    if (!isGroqConfigured()) {
       return new Response(
-        JSON.stringify({ error: 'OpenRouter API key not configured' }),
+        JSON.stringify({ error: 'Groq API key is not configured' }),
         {
-          status: 500,
+          status: 503,
           headers: {
             'Content-Type': 'application/json',
             'Access-Control-Allow-Origin': '*',
@@ -120,93 +145,42 @@ Analyze the submission and return JSON with this exact structure:
 
 IMPORTANT: Return exactly 2 questions, no more, no less.`;
 
-    // Call OpenRouter
-    const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: OPENROUTER_MODEL,
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: userPrompt },
-        ],
-        temperature: 0.2,
-        max_tokens: 800,
-      }),
-    });
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error('OpenRouter API error:', errorText);
-      return new Response(
-        JSON.stringify({ error: 'LLM API request failed' }),
-        {
-          status: 500,
-          headers: {
-            'Content-Type': 'application/json',
-            'Access-Control-Allow-Origin': '*',
-          },
-        }
-      );
-    }
-
-    const data = await response.json();
-    const content = data.choices?.[0]?.message?.content;
-
-    if (!content) {
-      return new Response(
-        JSON.stringify({ error: 'No content in LLM response' }),
-        {
-          status: 500,
-          headers: {
-            'Content-Type': 'application/json',
-            'Access-Control-Allow-Origin': '*',
-          },
-        }
-      );
-    }
-
-    // Parse and validate JSON
-    let result: InspectResult;
+    let response: unknown;
     try {
-      // Extract JSON if wrapped in markdown code blocks
-      let jsonContent = content.trim();
-      if (jsonContent.startsWith('```')) {
-        const match = jsonContent.match(/```(?:json)?\s*\n?([\s\S]*?)\n?```/);
-        if (match) {
-          jsonContent = match[1];
-        }
-      }
-      
-      result = JSON.parse(jsonContent);
-
-      // Validate required fields
-      if (
-        typeof result.initialScore !== 'number' ||
-        result.initialScore < 0 ||
-        result.initialScore > 100 ||
-        !result.feedback ||
-        !Array.isArray(result.questions) ||
-        result.questions.length !== 2
-      ) {
-        throw new Error('Invalid structure: must have initialScore (0-100), feedback, and exactly 2 questions');
-      }
-
-      // Validate each question
-      for (const q of result.questions) {
-        if (!q.id || !q.question || !q.mustMention) {
-          throw new Error('Each question must have id, question, and mustMention fields');
-        }
-      }
-    } catch (parseError) {
-      console.error('JSON parse/validation error:', parseError, 'Content:', content);
+      response = await generateGroqJson({
+        systemPrompt,
+        userPrompt,
+        responseSchema: {
+          type: 'object',
+          required: ['initialScore', 'feedback', 'questions'],
+          properties: {
+            initialScore: { type: 'number' },
+            feedback: { type: 'string' },
+            questions: {
+              type: 'array',
+              minItems: 2,
+              maxItems: 2,
+              items: {
+                type: 'object',
+                required: ['id', 'question', 'mustMention'],
+                properties: {
+                  id: { type: 'string' },
+                  question: { type: 'string' },
+                  mustMention: { type: 'string' },
+                },
+              },
+            },
+          },
+        },
+        temperature: 0.2,
+        maxOutputTokens: 800,
+      });
+    } catch (error) {
+      console.error('Groq interrogation request failed:', error instanceof Error ? error.message : 'Unknown error');
       return new Response(
-        JSON.stringify({ error: 'Invalid JSON response from LLM' }),
+        JSON.stringify({ error: 'Groq interrogation request failed' }),
         {
-          status: 500,
+          status: 502,
           headers: {
             'Content-Type': 'application/json',
             'Access-Control-Allow-Origin': '*',
@@ -215,7 +189,20 @@ IMPORTANT: Return exactly 2 questions, no more, no less.`;
       );
     }
 
-    return new Response(JSON.stringify(result), {
+    if (!isInspectResult(response)) {
+      return new Response(
+        JSON.stringify({ error: 'Groq returned an invalid interrogation result' }),
+        {
+          status: 502,
+          headers: {
+            'Content-Type': 'application/json',
+            'Access-Control-Allow-Origin': '*',
+          },
+        },
+      );
+    }
+
+    return new Response(JSON.stringify(response), {
       status: 200,
       headers: {
         'Content-Type': 'application/json',

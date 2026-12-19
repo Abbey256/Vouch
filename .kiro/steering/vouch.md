@@ -12,4 +12,4 @@ and say "detects and flags" (never "blocks") for anti-cheat.
 
 Work from .kiro/specs/vouch-mvp/tasks.md, one task at a time. After each task: npm run build, list
 changed files, add an AGENT_LOG row with `ME: ?` in the decision column, then stop and wait for the human.
-Default model for the app's AI Examiner: anthropic/claude-haiku-5.5 via OpenRouter.
+Default model for the app's AI Examiner: openai/gpt-oss-20b via Groq from Supabase Edge Functions.

@@ -48,7 +48,7 @@ WHAT it is, WHO it helps, and WHAT WORKS IN THE DEMO vs WHAT IS ROADMAP. No vagu
   with explicit consent, NIN never shown publicly.
 - Sharing: demo = public sample link | production = user chooses public/private per item; sensitive items need a
   one-time code; viewers can be verified employers only.
-- AI: demo/production = AI calls go through our server (Supabase Edge Functions → OpenRouter); keys never in the
+- AI: demo/production = AI calls go through our server (Supabase Edge Functions → Groq); keys never in the
   browser; AI output is a suggestion with evidence, a person can request review.
 - Lab integrity: detects and flags tab switches, fullscreen exits, extended screens, paste; no video is recorded or
   stored. Failed attempts are never public.

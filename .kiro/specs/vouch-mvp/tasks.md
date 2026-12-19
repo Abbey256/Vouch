@@ -19,7 +19,7 @@ Never run multiple tasks in a row without the human saying "next".
       (b) temperature 0.2 in all 3 Edge Functions. (c) Lab timer starts after the task has loaded.
       (d) "I want this" spinner using the Vouch V mark. (e) CardStack swipe (framer-motion drag) + tap expand.
 - [ ] 20. Real AI check (human does setup, agent guides): Supabase project, run migration, set secrets
-      OPENROUTER_API_KEY + OPENROUTER_MODEL=anthropic/claude-haiku-5.5, deploy 3 functions, .env has
+      GROQ_API_KEY + GROQ_MODEL=openai/gpt-oss-20b in Supabase secrets, deploy all AI functions, .env has
       VITE_SUPABASE_URL + VITE_SUPABASE_ANON_KEY. Add a small "AI: live / offline fallback" indicator in the lab
       footer so the demo is honest about which is running.
 

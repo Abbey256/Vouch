@@ -37,8 +37,8 @@ Telemetry: { tabExits, fullscreenExits, extendedScreen, pasteAttempts, faceIssue
 - Sat 13:20        SUBMISSIONS CLOSE (hard, no late entries). Submit by 12:45.
 Submit: public GitHub link, public demo link, project name, one-line description, AI agents used.
 README must say: what it does, how to run it, AI agents/tools used, open-source code used.
-OpenRouter key expires Sat 17:00; allowed models only: qwen/qwen3-coder (default), qwen/qwen3-coder-next,
-moonshotai/kimi-k2.7-code, anthropic/claude-haiku-5.5, anthropic/claude-sonnet-5.5.
+Groq API calls run only in Supabase Edge Functions. Store `GROQ_API_KEY` and `GROQ_MODEL`
+as Supabase secrets; the default model is `openai/gpt-oss-20b`.
 
 ## Honest limits (say these if asked)
 - Browser can detect tab/fullscreen exits and extended screens (Chrome/Edge only).

@@ -359,7 +359,7 @@ export default function StartPerson() {
                   </label>
                   <p className="mt-2 text-14 leading-6 text-muted">
                     Use fictional sample text only. On extraction, text is sent
-                    to OpenRouter through a Supabase Edge Function. Do not
+                    to Groq through a Supabase Edge Function. Do not
                     include real names or personal details.
                   </p>
                   <textarea

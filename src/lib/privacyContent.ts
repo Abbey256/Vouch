@@ -9,7 +9,7 @@ export interface PrivacyRow {
 export const privacyRows: PrivacyRow[] = [
   {
     topic: 'Data',
-    demo: 'Use fictional sample data only. Profile details and extracted claims are kept in browser localStorage. When AI extraction is configured, submitted CV text is sent through a Supabase Edge Function to OpenRouter.',
+    demo: 'Use fictional sample data only. Profile details and extracted claims are kept in browser localStorage. When AI extraction is configured, submitted CV text is sent through a Supabase Edge Function to Groq.',
     production:
       'Only what the user adds, encrypted. The user can export or delete their data at any time.',
   },
@@ -27,7 +27,7 @@ export const privacyRows: PrivacyRow[] = [
   },
   {
     topic: 'AI',
-    demo: 'AI calls go through our server (Supabase Edge Functions to OpenRouter). Keys are never in the browser. AI output is a suggestion with evidence, and a person can request review.',
+    demo: 'AI calls go through our server (Supabase Edge Functions to Groq). Keys are never in the browser. AI output is a suggestion with evidence, and a person can request review.',
     production:
       'The same. AI calls go through our server, keys never reach the browser, and AI output stays a suggestion with evidence that a person can ask to have reviewed.',
   },

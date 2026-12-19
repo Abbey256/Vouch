@@ -28,8 +28,8 @@ Pre-flight (fullscreen, single screen check, Chrome hint) -> 3-min practical tas
 Small screens: "Use a laptop for verification".
 
 ## R7 AI Examiner
-3 Supabase Edge Functions calling OpenRouter (env OPENROUTER_API_KEY, OPENROUTER_MODEL; default
-anthropic/claude-haiku-5.5): generate-lab, inspect-interrogate, final-verdict. Strict JSON, validated.
+3 Supabase Edge Functions calling Groq (Supabase secrets GROQ_API_KEY and GROQ_MODEL; default
+openai/gpt-oss-20b): generate-lab, inspect-interrogate, final-verdict. Strict JSON, validated.
 On any failure use deterministic fallback from src/lib/fallback.ts. Key never in frontend.
 
 ## R8 Integrity telemetry
@@ -42,7 +42,7 @@ Supabase Postgres (5 tables in AGENTS.md) with seed fallback when Supabase is un
 
 ## R10 Delivery
 Public GitHub repo, README (what, how to run, AI agents/tools used incl. Kiro, Copilot, Gemini logo, Impeccable,
-OpenRouter; open-source used), public demo link (Vercel production URL), docs/AGENT_LOG.md kept per task.
+Groq API; open-source used), public demo link (Vercel production URL), docs/AGENT_LOG.md kept per task.
 
 # Phase 3 — the real Vouch vision
 Vouch = a lifelong, verified record of who you are and what you have done, run by AI agents.
@@ -64,7 +64,7 @@ endorsements; "Verified, Claimed or Needs review. Always shown honestly.") · Tr
 Simulated sign-in -> photo initials -> NIN check (sample, simulated) -> profile auto-filled -> wallet.
 
 ## R13 CV to claims (real AI)
-Edge Function extract-claims via OpenRouter (strict JSON + fallback). Each claim starts "Claimed";
+Edge Function extract-claims via Groq (strict JSON + fallback). Each claim starts "Claimed";
 skill claims offer "Prove it".
 
 ## R14 Wallet sections
