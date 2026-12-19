@@ -92,7 +92,7 @@ export interface Job {
   location: string;
   required_skills_json: string[];
   summary: string;
-  source?: 'seed' | 'web-simulated';
+  source?: 'seed' | 'web-simulated' | 'employer-created';
 }
 
 export interface Application {
@@ -105,6 +105,13 @@ export interface Application {
     wallet_items: WalletItem[];
   };
   applied_at: string;
+}
+
+export interface EmployerCandidateSnapshot {
+  profile: Profile;
+  verifications: SkillVerification[];
+  walletItems: WalletItem[];
+  application: Application | null;
 }
 
 // AI Examiner types (for Edge Functions)

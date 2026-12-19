@@ -20,6 +20,7 @@ function App() {
       <Route path="/verify" element={<Verify />} />
       <Route path="/lab/:sessionId" element={<Lab />} />
       <Route path="/jobs" element={<Jobs />} />
+      <Route path="/employer/start" element={<StartEmployer />} />
       <Route path="/employer/:jobId" element={<Employer />} />
       <Route path="/privacy" element={<Privacy />} />
       <Route path="/start" element={<Start />} />

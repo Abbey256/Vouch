@@ -4,7 +4,7 @@
 import type { Profile, WalletItem, SkillVerification, Job, LabTemplate } from './types';
 
 // ============================================================================
-// PROFILES (3 fictional candidates)
+// PROFILES (12 fictional candidates)
 // ============================================================================
 
 export const profiles: Profile[] = [
@@ -53,10 +53,73 @@ export const profiles: Profile[] = [
     bio: 'Builds and fixes small websites for local shops. Enjoys tracking down bugs and explaining what went wrong.',
     avatar_initials: 'KS',
   },
+  {
+    id: '550e8400-e29b-41d4-a716-446655440006',
+    slug: 'eniola-ajayi',
+    full_name: 'Eniola Ajayi',
+    headline: 'Barber and Shop Manager',
+    location: 'Ilorin, Kwara',
+    bio: 'Runs a sample barbershop schedule and tracks supplies for a small team.',
+    avatar_initials: 'EA',
+  },
+  {
+    id: '550e8400-e29b-41d4-a716-446655440007',
+    slug: 'kafilat-raji',
+    full_name: 'Kafilat Raji',
+    headline: 'Primary School Teacher',
+    location: 'Offa, Kwara',
+    bio: 'Plans classroom activities and keeps simple attendance and progress records.',
+    avatar_initials: 'KR',
+  },
+  {
+    id: '550e8400-e29b-41d4-a716-446655440008',
+    slug: 'daniel-ojo',
+    full_name: 'Daniel Ojo',
+    headline: 'Sales Associate',
+    location: 'Ilorin, Kwara',
+    bio: 'Supports customers and prepares sample weekly sales summaries.',
+    avatar_initials: 'DO',
+  },
+  {
+    id: '550e8400-e29b-41d4-a716-446655440009',
+    slug: 'rukayat-bello',
+    full_name: 'Rukayat Bello',
+    headline: 'IT Support Assistant',
+    location: 'Omu-Aran, Kwara',
+    bio: 'Helps a sample small-business team document device issues and practical fixes.',
+    avatar_initials: 'RB',
+  },
+  {
+    id: '550e8400-e29b-41d4-a716-446655440010',
+    slug: 'joseph-adebayo',
+    full_name: 'Joseph Adebayo',
+    headline: 'Data Analyst',
+    location: 'Ilorin, Kwara',
+    bio: 'Builds sample spreadsheet reports and checks data before sharing results.',
+    avatar_initials: 'JA',
+  },
+  {
+    id: '550e8400-e29b-41d4-a716-446655440011',
+    slug: 'fadeke-ali',
+    full_name: 'Fadeke Ali',
+    headline: 'Primary School Teacher',
+    location: 'Lafiagi, Kwara',
+    bio: 'Creates lesson plans and organizes sample learner progress records.',
+    avatar_initials: 'FA',
+  },
+  {
+    id: '550e8400-e29b-41d4-a716-446655440012',
+    slug: 'ayo-lawal',
+    full_name: 'Ayo Lawal',
+    headline: 'Barber and Customer Service Assistant',
+    location: 'Jebba, Kwara',
+    bio: 'Coordinates sample appointments and helps keep a neighborhood shop organized.',
+    avatar_initials: 'AL',
+  },
 ];
 
 // ============================================================================
-// WALLET ITEMS (tunde-ade: 3 projects, 2 endorsements)
+// WALLET ITEMS (claimed sample projects, education, and endorsements)
 // ============================================================================
 
 export const walletItems: WalletItem[] = [
@@ -134,6 +197,76 @@ export const walletItems: WalletItem[] = [
     proof_url: null,
     created_at: '2024-07-15T10:00:00Z',
   },
+  {
+    id: '660e8400-e29b-41d4-a716-446655440008',
+    profile_id: '550e8400-e29b-41d4-a716-446655440006',
+    kind: 'project',
+    title: 'Sample Appointment and Stock Sheet',
+    organization: 'Sample Barbershop',
+    summary: 'Organized a sample appointment list and tracked common shop supplies.',
+    proof_url: null,
+    created_at: '2026-10-10T10:00:00Z',
+  },
+  {
+    id: '660e8400-e29b-41d4-a716-446655440009',
+    profile_id: '550e8400-e29b-41d4-a716-446655440007',
+    kind: 'education',
+    title: 'Classroom Lesson Plan Collection',
+    organization: 'Sample Teaching Practice',
+    summary: 'Prepared sample weekly lesson plans and simple learner progress notes.',
+    proof_url: null,
+    created_at: '2026-09-10T10:00:00Z',
+  },
+  {
+    id: '660e8400-e29b-41d4-a716-446655440010',
+    profile_id: '550e8400-e29b-41d4-a716-446655440008',
+    kind: 'endorsement',
+    title: 'Helpful with Customer Requests',
+    organization: 'Sample Retail Team',
+    summary: 'A sample team note recognizing clear communication and reliable shift handovers.',
+    proof_url: null,
+    created_at: '2026-08-12T10:00:00Z',
+  },
+  {
+    id: '660e8400-e29b-41d4-a716-446655440011',
+    profile_id: '550e8400-e29b-41d4-a716-446655440009',
+    kind: 'project',
+    title: 'Device Troubleshooting Notes',
+    organization: 'Sample IT Support Desk',
+    summary: 'Kept a sample troubleshooting checklist for common workstation setup issues.',
+    proof_url: null,
+    created_at: '2026-11-02T10:00:00Z',
+  },
+  {
+    id: '660e8400-e29b-41d4-a716-446655440012',
+    profile_id: '550e8400-e29b-41d4-a716-446655440010',
+    kind: 'project',
+    title: 'Sample Weekly Sales Report',
+    organization: 'Sample Logistics Team',
+    summary: 'Prepared a spreadsheet summary with totals and a short trend note.',
+    proof_url: null,
+    created_at: '2026-11-03T10:00:00Z',
+  },
+  {
+    id: '660e8400-e29b-41d4-a716-446655440013',
+    profile_id: '550e8400-e29b-41d4-a716-446655440011',
+    kind: 'education',
+    title: 'Sample Learning Progress Tracker',
+    organization: 'Sample Classroom',
+    summary: 'Organized fictional learner progress notes for a weekly review.',
+    proof_url: null,
+    created_at: '2026-11-07T10:00:00Z',
+  },
+  {
+    id: '660e8400-e29b-41d4-a716-446655440014',
+    profile_id: '550e8400-e29b-41d4-a716-446655440012',
+    kind: 'endorsement',
+    title: 'Consistent and Organized',
+    organization: 'Sample Shop Team',
+    summary: 'A sample note recognizing consistent appointment records and helpful service.',
+    proof_url: null,
+    created_at: '2026-11-08T10:00:00Z',
+  },
 ];
 
 // ============================================================================
@@ -177,6 +310,34 @@ const excelSampleQA = [
       'Use a range that covers every month row, or convert the data to a table so the range grows with it.',
   },
 ];
+
+function makeSeedVerification(
+  id: string,
+  profile_id: string,
+  skill_name: SkillVerification['skill_name'],
+  score: number,
+  status: SkillVerification['status'],
+  verified_at: string,
+  user_submission: string,
+  telemetry_json: SkillVerification['telemetry_json'] = cleanTelemetry,
+): SkillVerification {
+  const isExcel = skill_name === 'Business Operations (Excel)'
+
+  return {
+    id,
+    profile_id,
+    skill_name,
+    lab_prompt: isExcel ? 'Fix Revenue Forecast Formula' : 'Fix Cart Total Calculator',
+    user_submission,
+    defense_qa_json: (isExcel ? excelSampleQA : jsSampleQA).map((answer) => ({
+      ...answer,
+    })),
+    telemetry_json,
+    score,
+    status,
+    verified_at,
+  }
+}
 
 export const skillVerifications: SkillVerification[] = [
   {
@@ -352,6 +513,99 @@ export const skillVerifications: SkillVerification[] = [
     status: 'VERIFIED',
     verified_at: '2026-12-15T11:30:00Z',
   },
+  makeSeedVerification(
+    '770e8400-e29b-41d4-a716-446655440009',
+    '550e8400-e29b-41d4-a716-446655440006',
+    'Business Operations (Excel)',
+    89,
+    'VERIFIED',
+    '2026-12-11T09:10:00Z',
+    'Used a SUM range that includes every month and checked the total before sharing the shop report.',
+  ),
+  makeSeedVerification(
+    '770e8400-e29b-41d4-a716-446655440010',
+    '550e8400-e29b-41d4-a716-446655440006',
+    'JavaScript Bug Fix',
+    68,
+    'NEEDS_REVIEW',
+    '2026-12-11T09:25:00Z',
+    'Changed the loop condition and described how I tested the sample appointment page.',
+    { ...cleanTelemetry, tabExits: 1 },
+  ),
+  makeSeedVerification(
+    '770e8400-e29b-41d4-a716-446655440011',
+    '550e8400-e29b-41d4-a716-446655440007',
+    'Business Operations (Excel)',
+    94,
+    'VERIFIED',
+    '2026-12-12T10:00:00Z',
+    'Updated a sample attendance total to include every class row and checked it against the register.',
+  ),
+  makeSeedVerification(
+    '770e8400-e29b-41d4-a716-446655440012',
+    '550e8400-e29b-41d4-a716-446655440008',
+    'Business Operations (Excel)',
+    81,
+    'VERIFIED',
+    '2026-12-13T10:15:00Z',
+    'Extended the weekly sales SUM range and compared the result with the daily entries.',
+  ),
+  makeSeedVerification(
+    '770e8400-e29b-41d4-a716-446655440013',
+    '550e8400-e29b-41d4-a716-446655440008',
+    'JavaScript Bug Fix',
+    65,
+    'NEEDS_REVIEW',
+    '2026-12-13T10:30:00Z',
+    'Changed a sample checkout loop and described one test case.',
+    { ...cleanTelemetry, tabExits: 1 },
+  ),
+  makeSeedVerification(
+    '770e8400-e29b-41d4-a716-446655440014',
+    '550e8400-e29b-41d4-a716-446655440009',
+    'JavaScript Bug Fix',
+    91,
+    'VERIFIED',
+    '2026-12-14T11:00:00Z',
+    'Changed the loop condition to stop before the array length and tested the sample device list.',
+  ),
+  makeSeedVerification(
+    '770e8400-e29b-41d4-a716-446655440015',
+    '550e8400-e29b-41d4-a716-446655440010',
+    'Business Operations (Excel)',
+    93,
+    'VERIFIED',
+    '2026-12-15T11:00:00Z',
+    'Expanded the sales formula range to cover all source rows and reconciled the final total.',
+  ),
+  makeSeedVerification(
+    '770e8400-e29b-41d4-a716-446655440016',
+    '550e8400-e29b-41d4-a716-446655440011',
+    'Business Operations (Excel)',
+    85,
+    'VERIFIED',
+    '2026-12-16T09:30:00Z',
+    'Fixed a sample class summary formula so it includes each week in the term.',
+  ),
+  makeSeedVerification(
+    '770e8400-e29b-41d4-a716-446655440017',
+    '550e8400-e29b-41d4-a716-446655440011',
+    'JavaScript Bug Fix',
+    66,
+    'NEEDS_REVIEW',
+    '2026-12-16T09:45:00Z',
+    'Adjusted a small sample page loop and explained how I checked the first result.',
+    { ...cleanTelemetry, tabExits: 1 },
+  ),
+  makeSeedVerification(
+    '770e8400-e29b-41d4-a716-446655440018',
+    '550e8400-e29b-41d4-a716-446655440012',
+    'Business Operations (Excel)',
+    87,
+    'VERIFIED',
+    '2026-12-17T14:00:00Z',
+    'Extended the sample appointment summary formula to include the newest day.',
+  ),
 ];
 
 // ============================================================================

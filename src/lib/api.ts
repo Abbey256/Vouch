@@ -2,7 +2,7 @@
 // Uses sample data and validated Edge Function calls with deterministic fallbacks.
 
 import { profiles, walletItems, skillVerifications, jobs } from './seed';
-import type { Profile, WalletItem, SkillVerification, Job, Application, LabTemplate, InspectResult, FinalVerdict, DefenseQA, Telemetry, ExtractedClaim } from './types';
+import type { Profile, WalletItem, SkillVerification, Job, Application, EmployerCandidateSnapshot, LabTemplate, InspectResult, FinalVerdict, DefenseQA, Telemetry, ExtractedClaim } from './types';
 import { supabase, isSupabaseConfigured } from './supabase';
 import { generateLabFallback, inspectInterrogateFallback, finalVerdictFallback, extractClaimsFallback } from './fallback';
 import { readOnboardingData } from './onboarding';
@@ -232,8 +232,69 @@ export async function getJobById(jobId: string): Promise<Job | null> {
   // Simulate network delay
   await new Promise(resolve => setTimeout(resolve, 100));
   
+  const onboarding = readOnboardingData();
+  if (
+    onboarding?.role === 'employer' &&
+    onboarding.job?.id === jobId
+  ) {
+    return onboarding.job;
+  }
+
   const job = jobs.find(j => j.id === jobId);
   return job || null;
+}
+
+export async function getEmployerCandidates(
+  jobId: string,
+): Promise<EmployerCandidateSnapshot[]> {
+  const candidates = new Map<string, EmployerCandidateSnapshot>()
+
+  const seededCandidates = await Promise.all(
+    profiles.map(async profile => {
+      const [verifications, items] = await Promise.all([
+        getSkillVerifications(profile.id),
+        getWalletItems(profile.id),
+      ])
+      return { profile, verifications, items }
+    }),
+  )
+
+  for (const candidate of seededCandidates) {
+    if (!candidate.verifications.some(item => item.status === 'VERIFIED')) {
+      continue
+    }
+
+    candidates.set(candidate.profile.id, {
+      profile: candidate.profile,
+      verifications: candidate.verifications,
+      walletItems: candidate.items,
+      application: null,
+    })
+  }
+
+  const applications = await getApplications(jobId)
+  for (const application of applications) {
+    const { profile, verifications, wallet_items } =
+      application.snapshot_json
+    if (!verifications.some(item => item.status === 'VERIFIED')) continue
+
+    const existing = candidates.get(profile.id)
+    if (existing) {
+      existing.application = application
+      continue
+    }
+
+    candidates.set(profile.id, {
+      profile,
+      verifications: verifications.filter(
+        item => item.status === 'VERIFIED' || item.status === 'NEEDS_REVIEW',
+      ),
+      walletItems: wallet_items,
+      application,
+    })
+  }
+
+  return [...candidates.values()]
 }
 
 // In-memory applications store for demo

@@ -1,9 +1,60 @@
-import type { ExtractedClaim } from './types'
+import type { ExtractedClaim, Job } from './types'
 
-export type EmployerType = 'barber' | 'shop' | 'startup' | 'SME'
+export type EmployerType =
+  | 'barber-shop'
+  | 'school'
+  | 'shop-sme'
+  | 'startup'
+  | 'other'
+export type EmployerVerificationMethod = 'cac' | 'phone-location'
 
-function isEmployerType(value: unknown): value is EmployerType {
-  return value === 'barber' || value === 'shop' || value === 'startup' || value === 'SME'
+function normalizeEmployerType(value: unknown): EmployerType | null {
+  if (
+    value === 'barber-shop' ||
+    value === 'school' ||
+    value === 'shop-sme' ||
+    value === 'startup' ||
+    value === 'other'
+  ) {
+    return value
+  }
+  if (value === 'barber') return 'barber-shop'
+  if (value === 'shop' || value === 'SME') return 'shop-sme'
+  return null
+}
+
+function isEmployerVerificationMethod(
+  value: unknown,
+): value is EmployerVerificationMethod {
+  return value === 'cac' || value === 'phone-location'
+}
+
+function isEmployerJob(value: unknown): value is Job {
+  if (typeof value !== 'object' || value === null) return false
+  const job = value as Record<string, unknown>
+  const supportedSkills = [
+    'Business Operations (Excel)',
+    'JavaScript Bug Fix',
+  ]
+
+  return (
+    typeof job.id === 'string' &&
+    job.id.length > 0 &&
+    typeof job.company_name === 'string' &&
+    typeof job.title === 'string' &&
+    typeof job.location === 'string' &&
+    typeof job.summary === 'string' &&
+    Array.isArray(job.required_skills_json) &&
+    job.required_skills_json.length > 0 &&
+    job.required_skills_json.length <= supportedSkills.length &&
+    job.required_skills_json.every(
+      (skill) => typeof skill === 'string' && supportedSkills.includes(skill),
+    ) &&
+    (job.source === undefined ||
+      job.source === 'seed' ||
+      job.source === 'web-simulated' ||
+      job.source === 'employer-created')
+  )
 }
 
 export type OnboardingData =
@@ -20,6 +71,8 @@ export type OnboardingData =
       role: 'employer'
       companyName: string
       companyType: EmployerType
+      verificationMethod: EmployerVerificationMethod
+      job?: Job
     }
 
 const storageKey = 'vouch.onboarding'
@@ -82,12 +135,14 @@ function normalizeOnboardingData(value: unknown): OnboardingData | null {
     if (
       typeof data.fullName !== 'string' ||
       typeof data.initials !== 'string' ||
-      typeof data.careerGoal !== 'string' ||
-      typeof data.slug !== 'string' ||
-      data.slug.length === 0
+      typeof data.careerGoal !== 'string'
     ) {
       return null
     }
+    const slug =
+      typeof data.slug === 'string' && data.slug.length > 0
+        ? data.slug
+        : createPersonSlug(data.fullName)
 
     const claims =
       data.claims === undefined
@@ -104,7 +159,7 @@ function normalizeOnboardingData(value: unknown): OnboardingData | null {
       fullName: data.fullName,
       initials: data.initials,
       careerGoal: data.careerGoal,
-      slug: data.slug,
+      slug,
       location:
         typeof data.location === 'string' && data.location.trim()
           ? data.location
@@ -114,14 +169,21 @@ function normalizeOnboardingData(value: unknown): OnboardingData | null {
   }
 
   if (data.role === 'employer') {
+    const companyType = normalizeEmployerType(data.companyType)
     if (
       typeof data.companyName === 'string' &&
-      isEmployerType(data.companyType)
+      companyType
     ) {
       return {
         role: 'employer',
         companyName: data.companyName,
-        companyType: data.companyType,
+        companyType,
+        verificationMethod: isEmployerVerificationMethod(
+          data.verificationMethod,
+        )
+          ? data.verificationMethod
+          : 'cac',
+        ...(isEmployerJob(data.job) ? { job: data.job } : {}),
       }
     }
   }

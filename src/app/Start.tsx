@@ -12,7 +12,7 @@ const roleCards = [
   {
     title: "I'm hiring",
     description: 'Find people with verified skills for your business.',
-    to: '/start/employer',
+    to: '/employer/start',
     icon: BriefcaseBusiness,
   },
 ]

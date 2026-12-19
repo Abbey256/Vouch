@@ -16,7 +16,7 @@ const primaryLink =
 const secondaryLink =
   'inline-flex min-h-12 items-center justify-center rounded-pill border border-border bg-white px-8 py-3 text-16 font-semibold text-text hover:bg-accent-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
 
-export function LandingHero({ employerJobId }: { employerJobId: string }) {
+export function LandingHero() {
   return (
     <section className="mx-auto grid max-w-content grid-cols-1 items-center gap-12 px-4 pb-16 pt-32 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:pb-20">
       <div>
@@ -32,7 +32,7 @@ export function LandingHero({ employerJobId }: { employerJobId: string }) {
             Build my Vouch
             <ArrowRight aria-hidden="true" size={20} strokeWidth={1.5} />
           </Link>
-          <Link className={secondaryLink} to={`/employer/${employerJobId}`}>
+          <Link className={secondaryLink} to="/employer/start">
             I'm hiring
           </Link>
         </div>

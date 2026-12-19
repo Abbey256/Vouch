@@ -43,7 +43,7 @@ export function LandingTrust() {
   )
 }
 
-export function LandingCta({ employerJobId }: { employerJobId: string }) {
+export function LandingCta() {
   return (
     <section className="px-4 py-16 text-center sm:px-6 lg:py-20">
       <h2 className="font-display text-28 font-bold tracking-[-0.02em] sm:text-40">Start building your Vouch</h2>
@@ -53,7 +53,7 @@ export function LandingCta({ employerJobId }: { employerJobId: string }) {
           Build my Vouch
           <ArrowRight aria-hidden="true" size={20} strokeWidth={1.5} />
         </Link>
-        <Link className={secondaryLink} to={`/employer/${employerJobId}`}>
+        <Link className={secondaryLink} to="/employer/start">
           I'm hiring
         </Link>
       </div>

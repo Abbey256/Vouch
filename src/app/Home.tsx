@@ -18,7 +18,7 @@ export default function Home() {
     <div className="bg-background text-text">
       <SiteNav />
       <main>
-        <LandingHero employerJobId={employerJobId} />
+        <LandingHero />
         <LandingProblem />
         <LandingHow />
         <LandingPeople />
@@ -26,7 +26,7 @@ export default function Home() {
         <LandingAgents />
         <LandingRoadmap />
         <LandingTrust />
-        <LandingCta employerJobId={employerJobId} />
+        <LandingCta />
       </main>
       <SiteFooter />
     </div>
